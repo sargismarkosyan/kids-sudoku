@@ -141,6 +141,8 @@
   .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(106,79,201,.25); }
 
   .hint-msg { min-height: 28px; font-size: 20px; margin-top: 10px; text-align: center; }
+  .hint-msg.levelup { background: #fff3c4; color: #8a5a00; border-radius: 14px; padding: 2px 14px;
+    font-size: 18px; font-weight: bold; animation: pop .5s; box-shadow: 0 3px 0 rgba(200,150,0,.25); }
 
   .install { display: none; flex-basis: 100%; background: #6a4fc9; color: #fff; }
   .install.show { display: block; }
@@ -361,6 +363,10 @@
   let lives = +(localStorage.getItem("sudoku4lives") ?? UNLIMITED);
   if (!(lives >= 0 && lives <= UNLIMITED)) lives = UNLIMITED;
   let mistakes = 0, over = false;
+  // Win 3 in a row and "How tricky?" moves up one step (board size never changes).
+  const STREAK_TO_LEVEL_UP = 3;
+  let streak = +(localStorage.getItem("sudoku4streak") || 0), leveledUp = false;
+  const saveStreak = () => localStorage.setItem("sudoku4streak", streak);
 
   // ---------- state & UI ----------
   const boardEl = document.getElementById("board");
@@ -449,6 +455,7 @@
 
   function place(n) {
     if (over) return;
+    msgEl.classList.remove("levelup");
     if (selected < 0) { msgEl.textContent = "First tap an empty square 👆"; beep([300], 0.1); return; }
     grid[selected] = n;
     const el = cells[selected];
@@ -478,6 +485,7 @@
 
   function lose() {
     over = true; selected = -1; draw();
+    streak = 0; saveStreak();
     msgEl.textContent = "Oh no! 💔";
     beep([392, 330, 262], 0.18, "triangle");
     document.getElementById("winEmoji").textContent = "💔";
@@ -488,6 +496,14 @@
 
   function win() {
     over = true; selected = -1; draw();
+    streak++;
+    if (streak >= STREAK_TO_LEVEL_UP) {
+      streak = 0;
+      if (level < LEVELS.length) {
+        level++; localStorage.setItem("sudoku4level", level); leveledUp = true;
+      }
+    }
+    saveStreak();
     document.getElementById("winText").textContent = "You did it!";
     document.getElementById("again").textContent = "Play again ▶";
     wins++; localStorage.setItem("sudoku4wins", wins); renderStars();
@@ -514,14 +530,25 @@
     selected = grid.indexOf(0);
     mistakes = 0; over = false; renderLives();
     winEl.classList.remove("show");
-    msgEl.textContent = "Tap a square, then a number!";
+    msgEl.classList.remove("levelup");
+    if (leveledUp) {
+      leveledUp = false;
+      msgEl.textContent = `${LEVELS[level - 1][0]} Level up! A bit trickier now`;
+      void msgEl.offsetWidth; msgEl.classList.add("levelup");
+      beep([659, 784, 988], 0.1);
+    } else {
+      msgEl.textContent = "Tap a square, then a number!";
+    }
     draw();
   }
 
   document.getElementById("erase").addEventListener("click", () => {
     if (!over && selected >= 0 && !given[selected]) { grid[selected] = 0; beep([400], 0.06); draw(); }
   });
-  document.getElementById("newGame").addEventListener("click", newGame);
+  document.getElementById("newGame").addEventListener("click", () => {
+    if (!over) { streak = 0; saveStreak(); }   // skipping a puzzle breaks the streak
+    newGame();
+  });
   document.getElementById("again").addEventListener("click", newGame);
 
   // ---------- settings: grid size + difficulty slider ----------
@@ -557,7 +584,7 @@
     localStorage.setItem("sudoku4size", size);
     localStorage.setItem("sudoku4level", level);
     localStorage.setItem("sudoku4lives", lives);
-    if (`${size}/${level}/${lives}` !== opened) newGame();
+    if (`${size}/${level}/${lives}` !== opened) { streak = 0; saveStreak(); newGame(); }
   }
   document.getElementById("gear").addEventListener("click", () => {
     opened = `${size}/${level}/${lives}`; pickSize = size; levelEl.value = level; livesEl.value = lives; showSettings();
