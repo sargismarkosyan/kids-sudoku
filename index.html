@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffe3f1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
 <title>Little Sudoku 🌈</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -73,7 +79,7 @@
   .n3 { background: #4fd18b; } .n4 { background: #ffb340; }
   .num.done { opacity: .35; }
 
-  .actions { width: min(92vw, 440px); margin: 14px 0 24px; display: flex; gap: 10px; }
+  .actions { width: min(92vw, 440px); margin: 14px 0 24px; display: flex; flex-wrap: wrap; gap: 10px; }
   .act {
     flex: 1; border: none; border-radius: 18px; font: inherit; font-size: 20px; font-weight: bold;
     padding: 14px 0; background: #fff; color: #6a4fc9; cursor: pointer;
@@ -82,6 +88,20 @@
   .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(106,79,201,.25); }
 
   .hint-msg { min-height: 28px; font-size: 20px; margin-top: 10px; text-align: center; }
+
+  .install { display: none; flex-basis: 100%; background: #6a4fc9; color: #fff; }
+  .install.show { display: block; }
+  .ios-tip {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: min(92vw, 420px); background: #fff; border-radius: 22px; padding: 18px 20px;
+    box-shadow: 0 10px 30px rgba(120,90,180,.35); font-size: 19px; text-align: center;
+    display: none; z-index: 12;
+  }
+  .ios-tip.show { display: block; animation: pop .4s; }
+  .ios-tip b { color: #6a4fc9; }
+  .ios-tip .share { display: inline-block; vertical-align: -4px; width: 22px; height: 26px; }
+  .ios-tip button { margin-top: 12px; font: inherit; font-size: 18px; font-weight: bold; border: none;
+    border-radius: 14px; padding: 10px 24px; background: #f0ebff; color: #6a4fc9; }
 
   .win {
     position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
@@ -119,6 +139,15 @@
   <div class="actions">
     <button class="act" id="erase">🧽 Erase</button>
     <button class="act" id="newGame">✨ New game</button>
+    <button class="act install" id="install">📲 Put on home screen</button>
+  </div>
+
+  <div class="ios-tip" id="iosTip">
+    Tap <b>Share</b>
+    <svg class="share" viewBox="0 0 22 26" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 16V2M6 7l5-5 5 5"/><path d="M7 10H3v14h16V10h-4"/></svg>
+    then <b>“Add to Home Screen”</b> ➕
+    <br><button id="iosTipClose">OK 👍</button>
   </div>
 
   <div class="win" id="win">
@@ -312,6 +341,36 @@
 
   renderStars();
   newGame();
+
+  // ---------- install to home screen ----------
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  const installBtn = document.getElementById("install");
+  const iosTip = document.getElementById("iosTip");
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferredPrompt = null;
+
+  // Android / Chrome / Edge: the browser offers a real install prompt
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); deferredPrompt = e; installBtn.classList.add("show");
+  });
+  window.addEventListener("appinstalled", () => installBtn.classList.remove("show"));
+
+  // iPhone / iPad: no prompt exists, so show how to do it by hand
+  if (isIOS && !standalone) installBtn.classList.add("show");
+
+  installBtn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null; installBtn.classList.remove("show");
+    } else {
+      iosTip.classList.add("show");
+    }
+  });
+  document.getElementById("iosTipClose").addEventListener("click", () => iosTip.classList.remove("show"));
 })();
 </script>
 </body>
