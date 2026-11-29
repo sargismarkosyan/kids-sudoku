@@ -551,6 +551,19 @@
   });
   document.getElementById("again").addEventListener("click", newGame);
 
+  // Testing shortcut: type "solve" on a keyboard to fill in the answer and win.
+  let typed = "";
+  document.addEventListener("keydown", e => {
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === "solve" && !over) {
+      typed = "";
+      grid = [...sol];
+      draw();
+      win();
+    }
+  });
+
   // ---------- settings: grid size + difficulty slider ----------
   const levelEl = document.getElementById("level");
   const settingsEl = document.getElementById("settings");
