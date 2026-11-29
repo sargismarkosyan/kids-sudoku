@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffe3f1">
+<title>Little Sudoku 🌈</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: linear-gradient(160deg, #ffe3f1 0%, #e3f0ff 55%, #e8ffe3 100%);
+    color: #4a3b6b;
+    display: flex; flex-direction: column; align-items: center;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    overflow-x: hidden;
+  }
+  header { text-align: center; margin-top: 14px; }
+  h1 { margin: 0; font-size: clamp(28px, 8vw, 44px); letter-spacing: 1px; }
+  h1 span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+  h1 span:nth-child(2n) { animation-delay: .3s; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  .stars { font-size: 20px; margin-top: 4px; min-height: 26px; }
+
+  .board {
+    --size: min(92vw, 440px);
+    width: var(--size); height: var(--size);
+    margin-top: 14px;
+    display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr);
+    gap: 6px; padding: 10px;
+    background: #fff; border-radius: 26px;
+    box-shadow: 0 10px 30px rgba(120, 90, 180, .25);
+    position: relative;
+  }
+  .board::before, .board::after {
+    content: ""; position: absolute; background: #b9a6e8; border-radius: 3px; pointer-events: none;
+  }
+  .board::before { left: 50%; top: 8px; bottom: 8px; width: 5px; transform: translateX(-50%); }
+  .board::after  { top: 50%; left: 8px; right: 8px; height: 5px; transform: translateY(-50%); }
+
+  .cell {
+    border: none; border-radius: 16px; font: inherit;
+    font-size: calc(var(--size) / 6.5); font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform .12s, background .15s;
+    color: #6a4fc9; background: #f6f2ff;
+  }
+  .cell.b0 { background: #fff0f6; } .cell.b1 { background: #eef7ff; }
+  .cell.b2 { background: #effff0; } .cell.b3 { background: #fffbe6; }
+  .cell.given { color: #4a3b6b; cursor: default; }
+  .cell.given::after { content: ""; }
+  .cell.peer { filter: brightness(.94); }
+  .cell.same { box-shadow: inset 0 0 0 4px #ffcf5a; }
+  .cell.selected { background: #ffd84d !important; transform: scale(1.06); box-shadow: 0 4px 12px rgba(255,180,0,.5); }
+  .cell.wrong { color: #ff4d6d; animation: shake .4s; }
+  .cell.pop { animation: pop .35s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  @keyframes pop { 50% { transform: scale(1.25); } }
+
+  .pad {
+    width: min(92vw, 440px); margin-top: 18px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .num {
+    border: none; border-radius: 22px; font: inherit; font-weight: bold;
+    font-size: clamp(34px, 11vw, 52px); padding: 10px 0; color: #fff; cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,.15); transition: transform .08s;
+  }
+  .num:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .n1 { background: #ff7aa2; } .n2 { background: #5bb8ff; }
+  .n3 { background: #4fd18b; } .n4 { background: #ffb340; }
+  .num.done { opacity: .35; }
+
+  .actions { width: min(92vw, 440px); margin: 14px 0 24px; display: flex; gap: 10px; }
+  .act {
+    flex: 1; border: none; border-radius: 18px; font: inherit; font-size: 20px; font-weight: bold;
+    padding: 14px 0; background: #fff; color: #6a4fc9; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(106,79,201,.25);
+  }
+  .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(106,79,201,.25); }
+
+  .hint-msg { min-height: 28px; font-size: 20px; margin-top: 10px; text-align: center; }
+
+  .win {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.6); backdrop-filter: blur(3px); z-index: 10;
+  }
+  .win.show { display: flex; }
+  .win-card {
+    background: #fff; border-radius: 30px; padding: 28px 30px; text-align: center;
+    box-shadow: 0 12px 40px rgba(120,90,180,.35); animation: pop .5s;
+  }
+  .win-card .big { font-size: 80px; line-height: 1; }
+  .win-card h2 { margin: 10px 0 18px; font-size: 32px; }
+  .win-card button { font-size: 26px; padding: 14px 30px; background: #6a4fc9; color: #fff; }
+  .confetti { position: fixed; top: -40px; font-size: 30px; z-index: 11; pointer-events: none;
+    animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+  <header>
+    <h1><span>🌈</span> <span>S</span><span>u</span><span>d</span><span>o</span><span>k</span><span>u</span> <span>🦄</span></h1>
+    <div class="stars" id="stars"></div>
+  </header>
+
+  <div class="board" id="board"></div>
+  <div class="hint-msg" id="msg">Tap a square, then a number!</div>
+
+  <div class="pad" id="pad">
+    <button class="num n1" data-n="1">1</button>
+    <button class="num n2" data-n="2">2</button>
+    <button class="num n3" data-n="3">3</button>
+    <button class="num n4" data-n="4">4</button>
+  </div>
+
+  <div class="actions">
+    <button class="act" id="erase">🧽 Erase</button>
+    <button class="act" id="newGame">✨ New game</button>
+  </div>
+
+  <div class="win" id="win">
+    <div class="win-card">
+      <div class="big" id="winEmoji">🎉</div>
+      <h2 id="winText">You did it!</h2>
+      <button class="act" id="again">Play again ▶</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ---------- helpers ----------
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const boxOf = (r, c) => (r >> 1) * 2 + (c >> 1);
+
+  // Cells (as indices 0..15) of each unit
+  const UNITS = {
+    row: [0,1,2,3].map(r => [0,1,2,3].map(c => r * 4 + c)),
+    col: [0,1,2,3].map(c => [0,1,2,3].map(r => r * 4 + c)),
+    box: [0,1,2,3].map(b => [0,1,2,3].map(k => ((b >> 1) * 2 + (k >> 1)) * 4 + (b & 1) * 2 + (k & 1))),
+  };
+
+  const canPlace = (g, i, v) => {
+    const r = i >> 2, c = i & 3, b = boxOf(r, c);
+    for (let k = 0; k < 4; k++) {
+      if (g[r * 4 + k] === v || g[k * 4 + c] === v || g[UNITS.box[b][k]] === v) return false;
+    }
+    return true;
+  };
+
+  // Random full solution via backtracking
+  function solved() {
+    const g = Array(16).fill(0);
+    (function fill(i) {
+      if (i === 16) return true;
+      for (const v of shuffle([1,2,3,4])) {
+        if (canPlace(g, i, v)) { g[i] = v; if (fill(i + 1)) return true; g[i] = 0; }
+      }
+      return false;
+    })(0);
+    return g;
+  }
+
+  function countSolutions(g, limit = 2) {
+    const i = g.indexOf(0);
+    if (i < 0) return 1;
+    let n = 0;
+    for (let v = 1; v <= 4 && n < limit; v++) {
+      if (canPlace(g, i, v)) { g[i] = v; n += countSolutions(g, limit - n); g[i] = 0; }
+    }
+    return n;
+  }
+
+  // Puzzle rule: choose rows, columns or boxes. Two of them get 3 numbers
+  // (one missing, easy to spot), the other two get 2 numbers. Unique solution.
+  function makePuzzle() {
+    for (let tries = 0; tries < 500; tries++) {
+      const sol = solved();
+      const kind = ["row", "col", "box"][rnd(3)];
+      const counts = shuffle([3, 3, 2, 2]);
+      const puzzle = Array(16).fill(0);
+      UNITS[kind].forEach((cells, u) => {
+        shuffle([...cells]).slice(0, counts[u]).forEach(i => (puzzle[i] = sol[i]));
+      });
+      if (countSolutions([...puzzle]) === 1) return { sol, puzzle };
+    }
+    throw new Error("could not build puzzle");
+  }
+
+  // ---------- sound (tiny beeps, no files) ----------
+  let actx;
+  function beep(freqs, dur = 0.12, type = "sine") {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      freqs.forEach((f, k) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.value = f;
+        const t = actx.currentTime + k * dur;
+        g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+      });
+    } catch (e) {}
+  }
+
+  // ---------- state & UI ----------
+  const boardEl = document.getElementById("board");
+  const msgEl = document.getElementById("msg");
+  const starsEl = document.getElementById("stars");
+  const winEl = document.getElementById("win");
+  const cells = [];
+  let sol, given, grid, selected = -1;
+
+  const CHEERS = ["Great job! 🌟", "Yay! 💖", "Super! 🚀", "Awesome! 🦋", "You're a star! ⭐", "Wow! 🍭"];
+  const OOPS = ["Hmm, try another one 🤔", "Almost! Look again 👀", "Not that one 🙈"];
+  const WIN_EMOJI = ["🎉", "🏆", "🦄", "🌈", "👑", "🐱", "🍦"];
+
+  let wins = +(localStorage.getItem("sudoku4wins") || 0);
+  function renderStars() {
+    starsEl.textContent = wins ? "⭐".repeat(Math.min(wins, 10)) + (wins > 10 ? ` ×${wins}` : "") : "";
+  }
+
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement("button");
+    b.className = "cell b" + boxOf(i >> 2, i & 3);
+    b.addEventListener("click", () => select(i));
+    boardEl.appendChild(b);
+    cells.push(b);
+  }
+
+  function select(i) {
+    if (given[i]) { selected = -1; draw(); return; }
+    selected = i; beep([660], 0.06); draw();
+  }
+
+  function draw() {
+    const sr = selected >> 2, sc = selected & 3, sb = selected >= 0 ? boxOf(sr, sc) : -1;
+    const selVal = selected >= 0 ? grid[selected] : 0;
+    cells.forEach((el, i) => {
+      const r = i >> 2, c = i & 3;
+      el.textContent = grid[i] || "";
+      el.classList.toggle("given", !!given[i]);
+      el.classList.toggle("selected", i === selected);
+      el.classList.toggle("peer", selected >= 0 && i !== selected && (r === sr || c === sc || boxOf(r, c) === sb));
+      el.classList.toggle("same", !!selVal && grid[i] === selVal && i !== selected);
+      el.classList.toggle("wrong", !!grid[i] && !given[i] && grid[i] !== sol[i]);
+    });
+    // Fade a number button when all four of that number are correctly placed
+    document.querySelectorAll(".num").forEach(btn => {
+      const n = +btn.dataset.n;
+      btn.classList.toggle("done", grid.filter((v, i) => v === n && v === sol[i]).length === 4);
+    });
+  }
+
+  function place(n) {
+    if (selected < 0) { msgEl.textContent = "First tap an empty square 👆"; beep([300], 0.1); return; }
+    grid[selected] = n;
+    const el = cells[selected];
+    el.classList.remove("pop", "wrong"); void el.offsetWidth;
+    if (n === sol[selected]) {
+      el.classList.add("pop");
+      msgEl.textContent = CHEERS[rnd(CHEERS.length)];
+      beep([523, 784], 0.09);
+      // move to next empty cell to keep the flow going
+      const next = grid.findIndex((v, i) => !v && i > selected);
+      const any = grid.indexOf(0);
+      selected = next >= 0 ? next : any;
+    } else {
+      msgEl.textContent = OOPS[rnd(OOPS.length)];
+      beep([220, 180], 0.12, "triangle");
+    }
+    draw();
+    if (grid.every((v, i) => v === sol[i])) win();
+  }
+
+  function win() {
+    selected = -1; draw();
+    wins++; localStorage.setItem("sudoku4wins", wins); renderStars();
+    beep([523, 659, 784, 1047], 0.13);
+    document.getElementById("winEmoji").textContent = WIN_EMOJI[rnd(WIN_EMOJI.length)];
+    setTimeout(() => winEl.classList.add("show"), 400);
+    const bits = ["🎉", "⭐", "💖", "🌈", "🦄", "🎈", "🍬", "🌸"];
+    for (let k = 0; k < 40; k++) {
+      const s = document.createElement("div");
+      s.className = "confetti";
+      s.textContent = bits[rnd(bits.length)];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = 2 + Math.random() * 2.5 + "s";
+      s.style.animationDelay = Math.random() * 0.8 + "s";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 5000);
+    }
+  }
+
+  function newGame() {
+    const p = makePuzzle();
+    sol = p.sol; given = p.puzzle.map(Boolean); grid = [...p.puzzle];
+    selected = grid.indexOf(0);
+    winEl.classList.remove("show");
+    msgEl.textContent = "Tap a square, then a number!";
+    draw();
+  }
+
+  document.querySelectorAll(".num").forEach(b => b.addEventListener("click", () => place(+b.dataset.n)));
+  document.getElementById("erase").addEventListener("click", () => {
+    if (selected >= 0 && !given[selected]) { grid[selected] = 0; beep([400], 0.06); draw(); }
+  });
+  document.getElementById("newGame").addEventListener("click", newGame);
+  document.getElementById("again").addEventListener("click", newGame);
+
+  renderStars();
+  newGame();
+})();
+</script>
+</body>
+</html>
