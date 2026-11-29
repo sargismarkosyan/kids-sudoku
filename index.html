@@ -40,7 +40,9 @@
     text-align: center; box-shadow: 0 12px 40px rgba(120,90,180,.35); animation: pop .35s;
   }
   .settings-card h2 { margin: 0 0 14px; font-size: 26px; }
-  .level-emoji { font-size: 64px; line-height: 1.1; }
+  .level-emoji { font-size: 48px; line-height: 1.1; }
+  .lives-show { font-size: 30px; min-height: 40px; line-height: 40px; letter-spacing: 2px; }
+  .divider { height: 2px; background: #f0ebff; margin: 16px 0 14px; border-radius: 2px; }
   .level-name { font-size: 24px; font-weight: bold; color: #6a4fc9; }
   .level-info { font-size: 17px; opacity: .75; margin-top: 2px; }
   .slider-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; font-size: 26px; }
@@ -68,7 +70,9 @@
   h1 span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
   h1 span:nth-child(2n) { animation-delay: .3s; }
   @keyframes bob { 50% { transform: translateY(-5px); } }
-  .stars { font-size: 20px; margin-top: 4px; min-height: 26px; }
+  .stars { font-size: 20px; margin-top: 4px; min-height: 26px; display: flex; justify-content: center; gap: 18px; }
+  .lives { letter-spacing: 1px; }
+  .lives.hit { animation: shake .4s; }
 
   .board {
     --size: min(92vw, 440px, calc(100vh - 330px));
@@ -172,7 +176,7 @@
 <body>
   <header>
     <h1><span>🌈</span> <span>S</span><span>u</span><span>d</span><span>o</span><span>k</span><span>u</span> <span>🦄</span></h1>
-    <div class="stars" id="stars"></div>
+    <div class="stars"><span id="stars"></span><span class="lives" id="livesBar"></span></div>
     <button class="gear" id="gear" aria-label="Settings">⚙️</button>
   </header>
 
@@ -190,6 +194,11 @@
       <div class="level-name" id="levelName">Easy</div>
       <div class="level-info" id="levelInfo">10 numbers to start</div>
       <div class="slider-row">🐣<input type="range" id="level" min="1" max="9" step="1">🐉</div>
+      <div class="divider"></div>
+      <div class="section-title">Mistakes allowed</div>
+      <div class="lives-show" id="livesShow">♾️</div>
+      <div class="level-info" id="livesInfo">As many as you like</div>
+      <div class="slider-row">🎯<input type="range" id="lives" min="0" max="5" step="1">♾️</div>
       <button class="act" id="settingsDone">Done ✔</button>
     </div>
   </div>
@@ -347,6 +356,11 @@
   let size = +(localStorage.getItem("sudoku4size") || 4);
   if (!GIVENS[size]) size = 4;
   let level = +(localStorage.getItem("sudoku4level") || 3);   // 3 = 10 numbers on 4x4, the original
+  // Mistakes allowed: 0..4, and 5 means unlimited (the default, as before)
+  const UNLIMITED = 5;
+  let lives = +(localStorage.getItem("sudoku4lives") ?? UNLIMITED);
+  if (!(lives >= 0 && lives <= UNLIMITED)) lives = UNLIMITED;
+  let mistakes = 0, over = false;
 
   // ---------- state & UI ----------
   const boardEl = document.getElementById("board");
@@ -362,7 +376,15 @@
 
   let wins = +(localStorage.getItem("sudoku4wins") || 0);
   function renderStars() {
-    starsEl.textContent = wins ? "⭐".repeat(Math.min(wins, 10)) + (wins > 10 ? ` ×${wins}` : "") : "";
+    starsEl.textContent = wins ? (wins <= 5 ? "⭐".repeat(wins) : `⭐ ×${wins}`) : "";
+  }
+
+  const livesBar = document.getElementById("livesBar");
+  // Full hearts = mistakes she can still make; white hearts = used up.
+  function renderLives() {
+    if (lives === UNLIMITED) livesBar.textContent = "";
+    else if (lives === 0) livesBar.textContent = "🎯";
+    else livesBar.textContent = "❤️".repeat(Math.max(lives - mistakes, 0)) + "🤍".repeat(Math.min(mistakes, lives));
   }
 
   // Board = grid of boxes, each box = grid of cells, so box edges show as wider gaps.
@@ -426,6 +448,7 @@
   }
 
   function place(n) {
+    if (over) return;
     if (selected < 0) { msgEl.textContent = "First tap an empty square 👆"; beep([300], 0.1); return; }
     grid[selected] = n;
     const el = cells[selected];
@@ -440,13 +463,33 @@
     } else {
       msgEl.textContent = OOPS[rnd(OOPS.length)];
       beep([220, 180], 0.12, "triangle");
+      if (lives !== UNLIMITED) {
+        mistakes++;
+        livesBar.classList.remove("hit"); void livesBar.offsetWidth; livesBar.classList.add("hit");
+        renderLives();
+        if (mistakes > lives) { draw(); lose(); return; }
+        const left = lives - mistakes;
+        msgEl.textContent = left === 0 ? "Careful! No hearts left 😬" : `Oops! ${left} ❤️ left`;
+      }
     }
     draw();
     if (grid.every((v, i) => v === sol[i])) win();
   }
 
+  function lose() {
+    over = true; selected = -1; draw();
+    msgEl.textContent = "Oh no! 💔";
+    beep([392, 330, 262], 0.18, "triangle");
+    document.getElementById("winEmoji").textContent = "💔";
+    document.getElementById("winText").textContent = "Out of hearts!";
+    document.getElementById("again").textContent = "Try again ▶";
+    setTimeout(() => winEl.classList.add("show"), 700);
+  }
+
   function win() {
-    selected = -1; draw();
+    over = true; selected = -1; draw();
+    document.getElementById("winText").textContent = "You did it!";
+    document.getElementById("again").textContent = "Play again ▶";
     wins++; localStorage.setItem("sudoku4wins", wins); renderStars();
     beep([523, 659, 784, 1047], 0.13);
     document.getElementById("winEmoji").textContent = WIN_EMOJI[rnd(WIN_EMOJI.length)];
@@ -469,13 +512,14 @@
     const p = makePuzzle(G, GIVENS[size][level - 1]);
     sol = p.sol; given = p.puzzle.map(Boolean); grid = [...p.puzzle];
     selected = grid.indexOf(0);
+    mistakes = 0; over = false; renderLives();
     winEl.classList.remove("show");
     msgEl.textContent = "Tap a square, then a number!";
     draw();
   }
 
   document.getElementById("erase").addEventListener("click", () => {
-    if (selected >= 0 && !given[selected]) { grid[selected] = 0; beep([400], 0.06); draw(); }
+    if (!over && selected >= 0 && !given[selected]) { grid[selected] = 0; beep([400], 0.06); draw(); }
   });
   document.getElementById("newGame").addEventListener("click", newGame);
   document.getElementById("again").addEventListener("click", newGame);
@@ -484,6 +528,7 @@
   const levelEl = document.getElementById("level");
   const settingsEl = document.getElementById("settings");
   const sizeBtns = [...document.querySelectorAll(".size-btn")];
+  const livesEl = document.getElementById("lives");
   let pickSize = size, opened = "";
 
   function showSettings() {
@@ -493,7 +538,14 @@
     document.getElementById("levelInfo").textContent =
       `${GIVENS[pickSize][l - 1]} of ${pickSize * pickSize} numbers to start`;
     sizeBtns.forEach(b => b.classList.toggle("on", +b.dataset.size === pickSize));
+    const lv = +livesEl.value;
+    document.getElementById("livesShow").textContent =
+      lv === UNLIMITED ? "♾️" : lv === 0 ? "🎯" : "❤️".repeat(lv);
+    document.getElementById("livesInfo").textContent =
+      lv === UNLIMITED ? "As many as you like" : lv === 0 ? "None! One mistake and it's over"
+      : `${lv} mistake${lv > 1 ? "s" : ""}, then it's over`;
   }
+  livesEl.addEventListener("input", () => { showSettings(); beep([300 + +livesEl.value * 60], 0.05); });
   levelEl.addEventListener("input", () => { showSettings(); beep([440 + +levelEl.value * 40], 0.05); });
   sizeBtns.forEach(b => b.addEventListener("click", () => {
     pickSize = +b.dataset.size; beep([520 + pickSize * 30], 0.06); showSettings();
@@ -501,13 +553,14 @@
 
   function closeSettings() {
     settingsEl.classList.remove("show");
-    size = pickSize; level = +levelEl.value;
+    size = pickSize; level = +levelEl.value; lives = +livesEl.value;
     localStorage.setItem("sudoku4size", size);
     localStorage.setItem("sudoku4level", level);
-    if (`${size}/${level}` !== opened) newGame();
+    localStorage.setItem("sudoku4lives", lives);
+    if (`${size}/${level}/${lives}` !== opened) newGame();
   }
   document.getElementById("gear").addEventListener("click", () => {
-    opened = `${size}/${level}`; pickSize = size; levelEl.value = level; showSettings();
+    opened = `${size}/${level}/${lives}`; pickSize = size; levelEl.value = level; livesEl.value = lives; showSettings();
     settingsEl.classList.add("show");
   });
   document.getElementById("settingsDone").addEventListener("click", closeSettings);
