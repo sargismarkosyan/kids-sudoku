@@ -56,6 +56,14 @@
     width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 5px solid #6a4fc9;
   }
   .settings-card .act { width: 100%; margin-top: 14px; background: #6a4fc9; color: #fff; font-size: 22px; }
+  .section-title { font-size: 18px; font-weight: bold; margin: 0 0 8px; opacity: .8; }
+  .sizes { display: flex; gap: 10px; margin-bottom: 18px; }
+  .size-btn {
+    flex: 1; border: 3px solid transparent; border-radius: 16px; padding: 10px 0 8px; font: inherit;
+    font-size: 22px; font-weight: bold; background: #f3efff; color: #6a4fc9; cursor: pointer; line-height: 1.2;
+  }
+  .size-btn small { display: block; font-size: 22px; }
+  .size-btn.on { border-color: #6a4fc9; background: #ffd84d; color: #4a3b6b; }
   h1 { margin: 0; font-size: clamp(28px, 8vw, 44px); letter-spacing: 1px; }
   h1 span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
   h1 span:nth-child(2n) { animation-delay: .3s; }
@@ -63,34 +71,36 @@
   .stars { font-size: 20px; margin-top: 4px; min-height: 26px; }
 
   .board {
-    --size: min(92vw, 440px);
-    width: var(--size); height: var(--size);
+    --size: min(92vw, 440px, calc(100vh - 330px));
+    --gap: 8px; --cgap: 6px; --radius: 16px;
+    width: var(--size); height: var(--size); min-width: 280px; min-height: 280px;
     margin-top: 14px;
-    display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr);
-    gap: 6px; padding: 10px;
-    background: #fff; border-radius: 26px;
+    display: grid; gap: var(--gap); padding: 10px;
+    background: #c9b8f2; border-radius: 26px;
     box-shadow: 0 10px 30px rgba(120, 90, 180, .25);
-    position: relative;
   }
-  .board::before, .board::after {
-    content: ""; position: absolute; background: #b9a6e8; border-radius: 3px; pointer-events: none;
-  }
-  .board::before { left: 50%; top: 8px; bottom: 8px; width: 5px; transform: translateX(-50%); }
-  .board::after  { top: 50%; left: 8px; right: 8px; height: 5px; transform: translateY(-50%); }
+  .board.s6 { --gap: 6px; --cgap: 4px; --radius: 11px; padding: 8px; }
+  .board.s9 { --gap: 5px; --cgap: 3px; --radius: 7px; padding: 6px; border-radius: 18px; }
+  .box { min-width: 0; min-height: 0; display: grid; gap: var(--cgap); background: #fff; border-radius: calc(var(--radius) + 4px); padding: var(--cgap); }
 
   .cell {
-    border: none; border-radius: 16px; font: inherit;
+    border: none; border-radius: var(--radius); font: inherit; padding: 0; min-width: 0; min-height: 0;
     font-size: calc(var(--size) / 6.5); font-weight: bold;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; transition: transform .12s, background .15s;
     color: #6a4fc9; background: #f6f2ff;
   }
+  .s6 .cell { font-size: calc(var(--size) / 9.5); }
+  .s9 .cell { font-size: calc(var(--size) / 14); }
   .cell.b0 { background: #fff0f6; } .cell.b1 { background: #eef7ff; }
   .cell.b2 { background: #effff0; } .cell.b3 { background: #fffbe6; }
+  .cell.b4 { background: #f5efff; } .cell.b5 { background: #fff3ec; }
+  .cell.b6 { background: #e9fbfb; } .cell.b7 { background: #fdeffa; }
+  .cell.b8 { background: #f1f8e6; }
   .cell.given { color: #4a3b6b; cursor: default; }
-  .cell.given::after { content: ""; }
-  .cell.peer { filter: brightness(.94); }
+  .cell.peer { filter: brightness(.93); }
   .cell.same { box-shadow: inset 0 0 0 4px #ffcf5a; }
+  .s9 .cell.same { box-shadow: inset 0 0 0 3px #ffcf5a; }
   .cell.selected { background: #ffd84d !important; transform: scale(1.06); box-shadow: 0 4px 12px rgba(255,180,0,.5); }
   .cell.wrong { color: #ff4d6d; animation: shake .4s; }
   .cell.pop { animation: pop .35s; }
@@ -98,17 +108,24 @@
   @keyframes pop { 50% { transform: scale(1.25); } }
 
   .pad {
-    width: min(92vw, 440px); margin-top: 18px;
+    width: min(92vw, 440px); margin-top: 14px;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
   }
+  .pad.s6 { grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .pad.s9 { width: min(96vw, 440px); grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
   .num {
     border: none; border-radius: 22px; font: inherit; font-weight: bold;
     font-size: clamp(34px, 11vw, 52px); padding: 10px 0; color: #fff; cursor: pointer;
     box-shadow: 0 6px 0 rgba(0,0,0,.15); transition: transform .08s;
   }
+  .pad.s6 .num { font-size: clamp(28px, 8vw, 40px); border-radius: 16px; padding: 12px 0; }
+  .pad.s9 .num { font-size: clamp(24px, 7.5vw, 36px); border-radius: 12px; padding: 14px 0; }
   .num:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
   .n1 { background: #ff7aa2; } .n2 { background: #5bb8ff; }
   .n3 { background: #4fd18b; } .n4 { background: #ffb340; }
+  .n5 { background: #a77bff; } .n6 { background: #ff8a5c; }
+  .n7 { background: #2ec4c4; } .n8 { background: #e0b400; }
+  .n9 { background: #ff6bd6; }
   .num.done { opacity: .35; }
 
   .actions { width: min(92vw, 440px); margin: 14px 0 24px; display: flex; flex-wrap: wrap; gap: 10px; }
@@ -161,7 +178,14 @@
 
   <div class="settings" id="settings">
     <div class="settings-card">
-      <h2>⚙️ How tricky?</h2>
+      <h2>⚙️ Settings</h2>
+      <div class="section-title">Board size</div>
+      <div class="sizes">
+        <button class="size-btn" data-size="4"><small>🐣</small>4×4</button>
+        <button class="size-btn" data-size="6"><small>🦊</small>6×6</button>
+        <button class="size-btn" data-size="9"><small>🦁</small>9×9</button>
+      </div>
+      <div class="section-title">How tricky?</div>
       <div class="level-emoji" id="levelEmoji">🐰</div>
       <div class="level-name" id="levelName">Easy</div>
       <div class="level-info" id="levelInfo">10 numbers to start</div>
@@ -173,12 +197,7 @@
   <div class="board" id="board"></div>
   <div class="hint-msg" id="msg">Tap a square, then a number!</div>
 
-  <div class="pad" id="pad">
-    <button class="num n1" data-n="1">1</button>
-    <button class="num n2" data-n="2">2</button>
-    <button class="num n3" data-n="3">3</button>
-    <button class="num n4" data-n="4">4</button>
-  </div>
+  <div class="pad" id="pad"></div>
 
   <div class="actions">
     <button class="act" id="erase">🧽 Erase</button>
@@ -204,78 +223,99 @@
 
 <script>
 (() => {
-  // ---------- helpers ----------
+  // ---------- puzzle engine (works for 4x4, 6x6, 9x9) ----------
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const boxOf = (r, c) => (r >> 1) * 2 + (c >> 1);
+  const popcount = m => { let c = 0; while (m) { m &= m - 1; c++; } return c; };
 
-  // Cells (as indices 0..15) of each unit
-  const UNITS = {
-    row: [0,1,2,3].map(r => [0,1,2,3].map(c => r * 4 + c)),
-    col: [0,1,2,3].map(c => [0,1,2,3].map(r => r * 4 + c)),
-    box: [0,1,2,3].map(b => [0,1,2,3].map(k => ((b >> 1) * 2 + (k >> 1)) * 4 + (b & 1) * 2 + (k & 1))),
-  };
-
-  const canPlace = (g, i, v) => {
-    const r = i >> 2, c = i & 3, b = boxOf(r, c);
-    for (let k = 0; k < 4; k++) {
-      if (g[r * 4 + k] === v || g[k * 4 + c] === v || g[UNITS.box[b][k]] === v) return false;
+  function makeGeom(N) {
+    const [BR, BC] = N === 4 ? [2, 2] : N === 6 ? [2, 3] : [3, 3];   // box rows x box cols
+    const boxOf = i => Math.floor((i / N | 0) / BR) * (N / BC) + Math.floor((i % N) / BC);
+    const units = { row: [], col: [], box: [] };
+    for (let u = 0; u < N; u++) { units.row.push([]); units.col.push([]); units.box.push([]); }
+    for (let i = 0; i < N * N; i++) {
+      units.row[i / N | 0].push(i); units.col[i % N].push(i); units.box[boxOf(i)].push(i);
     }
-    return true;
-  };
-
-  // Random full solution via backtracking
-  function solved() {
-    const g = Array(16).fill(0);
-    (function fill(i) {
-      if (i === 16) return true;
-      for (const v of shuffle([1,2,3,4])) {
-        if (canPlace(g, i, v)) { g[i] = v; if (fill(i + 1)) return true; g[i] = 0; }
-      }
-      return false;
-    })(0);
-    return g;
+    const peers = [];
+    for (let i = 0; i < N * N; i++) {
+      const s = new Set([...units.row[i / N | 0], ...units.col[i % N], ...units.box[boxOf(i)]]);
+      s.delete(i); peers.push([...s]);
+    }
+    return { N, BR, BC, boxOf, units, peers, FULL: (1 << (N + 1)) - 2 };
   }
 
-  function countSolutions(g, limit = 2) {
-    const i = g.indexOf(0);
+  const candidates = (G, g, i) => {
+    let used = 0;
+    for (const p of G.peers[i]) used |= 1 << g[p];
+    return G.FULL & ~used;
+  };
+
+  // Pick the empty cell with the fewest candidates (fast backtracking).
+  function bestCell(G, g) {
+    let best = -1, bestMask = 0, bestCount = 99;
+    for (let i = 0; i < g.length; i++) {
+      if (g[i]) continue;
+      const m = candidates(G, g, i), c = popcount(m);
+      if (c < bestCount) { best = i; bestMask = m; bestCount = c; if (c <= 1) break; }
+    }
+    return [best, bestMask];
+  }
+
+  function countSolutions(G, g, limit = 2) {
+    const [i, mask] = bestCell(G, g);
     if (i < 0) return 1;
     let n = 0;
-    for (let v = 1; v <= 4 && n < limit; v++) {
-      if (canPlace(g, i, v)) { g[i] = v; n += countSolutions(g, limit - n); g[i] = 0; }
+    for (let v = 1; v <= G.N && n < limit; v++) {
+      if (mask & (1 << v)) { g[i] = v; n += countSolutions(G, g, limit - n); g[i] = 0; }
     }
     return n;
   }
 
-  // Difficulty = how many numbers are shown at the start (12 easiest .. 4 hardest).
-  // 8..12: pick rows, columns or boxes and fill each with 2 or 3 numbers
-  //        (10 = two with 3, two with 2: the original level).
-  // 4..7:  take a full grid and remove numbers while the answer stays unique.
-  const PATTERNS = { 12: [3,3,3,3], 11: [3,3,3,2], 10: [3,3,2,2], 9: [3,2,2,2], 8: [2,2,2,2] };
+  function solvedGrid(G) {
+    const g = Array(G.N * G.N).fill(0);
+    (function fill() {
+      const [i, mask] = bestCell(G, g);
+      if (i < 0) return true;
+      for (const v of shuffle([...Array(G.N)].map((_, k) => k + 1))) {
+        if (mask & (1 << v)) { g[i] = v; if (fill()) return true; g[i] = 0; }
+      }
+      return false;
+    })();
+    return g;
+  }
 
-  function makePuzzle(givens) {
-    for (let tries = 0; tries < 2000; tries++) {
-      const sol = solved();
+  // 4x4 easy levels keep the original rule: pick rows, columns or boxes and
+  // show 2 or 3 numbers in each (10 = two with 3, two with 2).
+  const PATTERNS4 = { 12: [3,3,3,3], 11: [3,3,3,2], 10: [3,3,2,2], 9: [3,2,2,2], 8: [2,2,2,2] };
+
+  function makePuzzle(G, givens) {
+    let best = null;
+    for (let tries = 0; tries < 200; tries++) {
+      const sol = solvedGrid(G);
       let puzzle;
-      if (PATTERNS[givens]) {
+      if (G.N === 4 && PATTERNS4[givens]) {
         const kind = ["row", "col", "box"][rnd(3)];
-        const counts = shuffle([...PATTERNS[givens]]);
+        const counts = shuffle([...PATTERNS4[givens]]);
         puzzle = Array(16).fill(0);
-        UNITS[kind].forEach((cells, u) => {
+        G.units[kind].forEach((cells, u) => {
           shuffle([...cells]).slice(0, counts[u]).forEach(i => (puzzle[i] = sol[i]));
         });
+        if (countSolutions(G, [...puzzle]) !== 1) continue;
       } else {
+        // Remove numbers one by one, keeping only one possible answer.
         puzzle = [...sol];
-        for (const i of shuffle([...Array(16).keys()])) {
-          if (puzzle.filter(Boolean).length <= givens) break;
+        let left = puzzle.length;
+        for (const i of shuffle([...puzzle.keys()])) {
+          if (left <= givens) break;
           const v = puzzle[i]; puzzle[i] = 0;
-          if (countSolutions([...puzzle]) !== 1) puzzle[i] = v;
+          if (countSolutions(G, [...puzzle]) !== 1) puzzle[i] = v; else left--;
         }
-        if (puzzle.filter(Boolean).length !== givens) continue;
       }
-      if (countSolutions([...puzzle]) === 1) return { sol, puzzle };
+      const shown = puzzle.filter(Boolean).length;
+      if (shown === givens) return { sol, puzzle };
+      if (!best || shown < best.shown) best = { sol, puzzle, shown };
     }
-    throw new Error("could not build puzzle");
+    return best;   // closest we could get (only on the very hardest levels)
   }
 
   // ---------- sound (tiny beeps, no files) ----------
@@ -293,13 +333,28 @@
     } catch (e) {}
   }
 
+  // ---------- settings values ----------
+  // Numbers shown at the start, from 🐣 (slider left) to 🐉 (slider right).
+  const GIVENS = {
+    4: [12, 11, 10, 9, 8, 7, 6, 5, 4],
+    6: [28, 26, 24, 22, 20, 18, 16, 14, 12],
+    9: [54, 50, 46, 42, 38, 34, 30, 27, 24],
+  };
+  const LEVELS = [
+    ["🐣", "Super easy"], ["🐥", "Very easy"], ["🐰", "Easy"], ["🦊", "A bit tricky"],
+    ["🐱", "Tricky"], ["🐼", "Medium"], ["🐯", "Hard"], ["🦁", "Very hard"], ["🐉", "Dragon level"],
+  ];
+  let size = +(localStorage.getItem("sudoku4size") || 4);
+  if (!GIVENS[size]) size = 4;
+  let level = +(localStorage.getItem("sudoku4level") || 3);   // 3 = 10 numbers on 4x4, the original
+
   // ---------- state & UI ----------
   const boardEl = document.getElementById("board");
+  const padEl = document.getElementById("pad");
   const msgEl = document.getElementById("msg");
   const starsEl = document.getElementById("stars");
   const winEl = document.getElementById("win");
-  const cells = [];
-  let sol, given, grid, selected = -1;
+  let G, cells = [], numBtns = [], sol, given, grid, selected = -1;
 
   const CHEERS = ["Great job! 🌟", "Yay! 💖", "Super! 🚀", "Awesome! 🦋", "You're a star! ⭐", "Wow! 🍭"];
   const OOPS = ["Hmm, try another one 🤔", "Almost! Look again 👀", "Not that one 🙈"];
@@ -310,12 +365,41 @@
     starsEl.textContent = wins ? "⭐".repeat(Math.min(wins, 10)) + (wins > 10 ? ` ×${wins}` : "") : "";
   }
 
-  for (let i = 0; i < 16; i++) {
-    const b = document.createElement("button");
-    b.className = "cell b" + boxOf(i >> 2, i & 3);
-    b.addEventListener("click", () => select(i));
-    boardEl.appendChild(b);
-    cells.push(b);
+  // Board = grid of boxes, each box = grid of cells, so box edges show as wider gaps.
+  function buildBoard() {
+    G = makeGeom(size);
+    const { N, BR, BC } = G;
+    boardEl.className = "board s" + N;
+    boardEl.style.gridTemplateColumns = `repeat(${N / BC}, minmax(0, 1fr))`;
+    boardEl.style.gridTemplateRows = `repeat(${N / BR}, minmax(0, 1fr))`;
+    boardEl.innerHTML = "";
+    const boxes = [];
+    for (let b = 0; b < N; b++) {
+      const box = document.createElement("div");
+      box.className = "box";
+      box.style.gridTemplateColumns = `repeat(${BC}, minmax(0, 1fr))`;
+      box.style.gridTemplateRows = `repeat(${BR}, minmax(0, 1fr))`;
+      boardEl.appendChild(box); boxes.push(box);
+    }
+    cells = [];
+    for (let i = 0; i < N * N; i++) {
+      const el = document.createElement("button");
+      el.className = "cell b" + G.boxOf(i);
+      el.addEventListener("click", () => select(i));
+      cells.push(el);
+    }
+    // append in reading order inside each box
+    for (let i = 0; i < N * N; i++) boxes[G.boxOf(i)].appendChild(cells[i]);
+
+    padEl.className = "pad s" + N;
+    padEl.innerHTML = "";
+    numBtns = [];
+    for (let n = 1; n <= N; n++) {
+      const b = document.createElement("button");
+      b.className = "num n" + n; b.textContent = n;
+      b.addEventListener("click", () => place(n));
+      padEl.appendChild(b); numBtns.push(b);
+    }
   }
 
   function select(i) {
@@ -324,21 +408,20 @@
   }
 
   function draw() {
-    const sr = selected >> 2, sc = selected & 3, sb = selected >= 0 ? boxOf(sr, sc) : -1;
+    const { N } = G;
+    const peers = selected >= 0 ? new Set(G.peers[selected]) : new Set();
     const selVal = selected >= 0 ? grid[selected] : 0;
     cells.forEach((el, i) => {
-      const r = i >> 2, c = i & 3;
       el.textContent = grid[i] || "";
       el.classList.toggle("given", !!given[i]);
       el.classList.toggle("selected", i === selected);
-      el.classList.toggle("peer", selected >= 0 && i !== selected && (r === sr || c === sc || boxOf(r, c) === sb));
+      el.classList.toggle("peer", peers.has(i));
       el.classList.toggle("same", !!selVal && grid[i] === selVal && i !== selected);
       el.classList.toggle("wrong", !!grid[i] && !given[i] && grid[i] !== sol[i]);
     });
-    // Fade a number button when all four of that number are correctly placed
-    document.querySelectorAll(".num").forEach(btn => {
-      const n = +btn.dataset.n;
-      btn.classList.toggle("done", grid.filter((v, i) => v === n && v === sol[i]).length === 4);
+    // Fade a number button once every copy of that number is correctly placed
+    numBtns.forEach((btn, k) => {
+      btn.classList.toggle("done", grid.filter((v, i) => v === k + 1 && v === sol[i]).length === N);
     });
   }
 
@@ -351,10 +434,9 @@
       el.classList.add("pop");
       msgEl.textContent = CHEERS[rnd(CHEERS.length)];
       beep([523, 784], 0.09);
-      // move to next empty cell to keep the flow going
+      // move to the next empty square to keep the flow going
       const next = grid.findIndex((v, i) => !v && i > selected);
-      const any = grid.indexOf(0);
-      selected = next >= 0 ? next : any;
+      selected = next >= 0 ? next : grid.indexOf(0);
     } else {
       msgEl.textContent = OOPS[rnd(OOPS.length)];
       beep([220, 180], 0.12, "triangle");
@@ -383,7 +465,8 @@
   }
 
   function newGame() {
-    const p = makePuzzle(13 - level);
+    if (!G || G.N !== size) buildBoard();
+    const p = makePuzzle(G, GIVENS[size][level - 1]);
     sol = p.sol; given = p.puzzle.map(Boolean); grid = [...p.puzzle];
     selected = grid.indexOf(0);
     winEl.classList.remove("show");
@@ -391,39 +474,40 @@
     draw();
   }
 
-  document.querySelectorAll(".num").forEach(b => b.addEventListener("click", () => place(+b.dataset.n)));
   document.getElementById("erase").addEventListener("click", () => {
     if (selected >= 0 && !given[selected]) { grid[selected] = 0; beep([400], 0.06); draw(); }
   });
   document.getElementById("newGame").addEventListener("click", newGame);
   document.getElementById("again").addEventListener("click", newGame);
 
-  // ---------- settings: difficulty slider ----------
-  const LEVELS = [
-    ["🐣", "Super easy"], ["🐥", "Very easy"], ["🐰", "Easy"], ["🦊", "A bit tricky"],
-    ["🐱", "Tricky"], ["🐼", "Medium"], ["🐯", "Hard"], ["🦁", "Very hard"], ["🐉", "Dragon level"],
-  ];
-  let level = +(localStorage.getItem("sudoku4level") || 3);   // 3 = 10 numbers, the original
+  // ---------- settings: grid size + difficulty slider ----------
   const levelEl = document.getElementById("level");
   const settingsEl = document.getElementById("settings");
-  let levelWhenOpened = level;
+  const sizeBtns = [...document.querySelectorAll(".size-btn")];
+  let pickSize = size, opened = "";
 
-  function showLevel(l) {
+  function showSettings() {
+    const l = +levelEl.value;
     document.getElementById("levelEmoji").textContent = LEVELS[l - 1][0];
     document.getElementById("levelName").textContent = LEVELS[l - 1][1];
-    document.getElementById("levelInfo").textContent = `${13 - l} numbers to start`;
+    document.getElementById("levelInfo").textContent =
+      `${GIVENS[pickSize][l - 1]} of ${pickSize * pickSize} numbers to start`;
+    sizeBtns.forEach(b => b.classList.toggle("on", +b.dataset.size === pickSize));
   }
-  levelEl.value = level; showLevel(level);
-  levelEl.addEventListener("input", () => { showLevel(+levelEl.value); beep([440 + +levelEl.value * 40], 0.05); });
+  levelEl.addEventListener("input", () => { showSettings(); beep([440 + +levelEl.value * 40], 0.05); });
+  sizeBtns.forEach(b => b.addEventListener("click", () => {
+    pickSize = +b.dataset.size; beep([520 + pickSize * 30], 0.06); showSettings();
+  }));
 
   function closeSettings() {
     settingsEl.classList.remove("show");
-    level = +levelEl.value;
+    size = pickSize; level = +levelEl.value;
+    localStorage.setItem("sudoku4size", size);
     localStorage.setItem("sudoku4level", level);
-    if (level !== levelWhenOpened) newGame();
+    if (`${size}/${level}` !== opened) newGame();
   }
   document.getElementById("gear").addEventListener("click", () => {
-    levelWhenOpened = level; levelEl.value = level; showLevel(level);
+    opened = `${size}/${level}`; pickSize = size; levelEl.value = level; showSettings();
     settingsEl.classList.add("show");
   });
   document.getElementById("settingsDone").addEventListener("click", closeSettings);
