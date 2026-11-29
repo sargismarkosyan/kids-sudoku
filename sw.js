@@ -1,6 +1,6 @@
 // Offline cache. Serves the cached copy immediately and refreshes it in the
 // background, so a new version shows up on the next launch.
-const CACHE = "little-sudoku-v1";
+const CACHE = "little-sudoku-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon.png"];

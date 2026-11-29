@@ -23,7 +23,39 @@
     touch-action: manipulation; user-select: none; -webkit-user-select: none;
     overflow-x: hidden;
   }
-  header { text-align: center; margin-top: 14px; }
+  header { text-align: center; margin-top: 14px; position: relative; width: min(92vw, 440px); }
+  .gear {
+    position: absolute; right: 0; top: 2px; width: 48px; height: 48px; border: none; border-radius: 50%;
+    background: rgba(255,255,255,.7); font-size: 26px; cursor: pointer; box-shadow: 0 3px 0 rgba(106,79,201,.2);
+  }
+  .gear:active { transform: rotate(60deg); }
+
+  .settings {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.6); backdrop-filter: blur(3px); z-index: 20;
+  }
+  .settings.show { display: flex; }
+  .settings-card {
+    width: min(90vw, 400px); background: #fff; border-radius: 28px; padding: 22px 22px 18px;
+    text-align: center; box-shadow: 0 12px 40px rgba(120,90,180,.35); animation: pop .35s;
+  }
+  .settings-card h2 { margin: 0 0 14px; font-size: 26px; }
+  .level-emoji { font-size: 64px; line-height: 1.1; }
+  .level-name { font-size: 24px; font-weight: bold; color: #6a4fc9; }
+  .level-info { font-size: 17px; opacity: .75; margin-top: 2px; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; font-size: 26px; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; appearance: none; height: 16px; border-radius: 10px;
+    background: linear-gradient(90deg, #4fd18b, #ffb340, #ff7aa2); outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 40px; height: 40px; border-radius: 50%;
+    background: #fff; border: 5px solid #6a4fc9; box-shadow: 0 3px 8px rgba(0,0,0,.2);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 5px solid #6a4fc9;
+  }
+  .settings-card .act { width: 100%; margin-top: 14px; background: #6a4fc9; color: #fff; font-size: 22px; }
   h1 { margin: 0; font-size: clamp(28px, 8vw, 44px); letter-spacing: 1px; }
   h1 span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
   h1 span:nth-child(2n) { animation-delay: .3s; }
@@ -124,7 +156,19 @@
   <header>
     <h1><span>🌈</span> <span>S</span><span>u</span><span>d</span><span>o</span><span>k</span><span>u</span> <span>🦄</span></h1>
     <div class="stars" id="stars"></div>
+    <button class="gear" id="gear" aria-label="Settings">⚙️</button>
   </header>
+
+  <div class="settings" id="settings">
+    <div class="settings-card">
+      <h2>⚙️ How tricky?</h2>
+      <div class="level-emoji" id="levelEmoji">🐰</div>
+      <div class="level-name" id="levelName">Easy</div>
+      <div class="level-info" id="levelInfo">10 numbers to start</div>
+      <div class="slider-row">🐣<input type="range" id="level" min="1" max="9" step="1">🐉</div>
+      <button class="act" id="settingsDone">Done ✔</button>
+    </div>
+  </div>
 
   <div class="board" id="board"></div>
   <div class="hint-msg" id="msg">Tap a square, then a number!</div>
@@ -203,17 +247,32 @@
     return n;
   }
 
-  // Puzzle rule: choose rows, columns or boxes. Two of them get 3 numbers
-  // (one missing, easy to spot), the other two get 2 numbers. Unique solution.
-  function makePuzzle() {
-    for (let tries = 0; tries < 500; tries++) {
+  // Difficulty = how many numbers are shown at the start (12 easiest .. 4 hardest).
+  // 8..12: pick rows, columns or boxes and fill each with 2 or 3 numbers
+  //        (10 = two with 3, two with 2: the original level).
+  // 4..7:  take a full grid and remove numbers while the answer stays unique.
+  const PATTERNS = { 12: [3,3,3,3], 11: [3,3,3,2], 10: [3,3,2,2], 9: [3,2,2,2], 8: [2,2,2,2] };
+
+  function makePuzzle(givens) {
+    for (let tries = 0; tries < 2000; tries++) {
       const sol = solved();
-      const kind = ["row", "col", "box"][rnd(3)];
-      const counts = shuffle([3, 3, 2, 2]);
-      const puzzle = Array(16).fill(0);
-      UNITS[kind].forEach((cells, u) => {
-        shuffle([...cells]).slice(0, counts[u]).forEach(i => (puzzle[i] = sol[i]));
-      });
+      let puzzle;
+      if (PATTERNS[givens]) {
+        const kind = ["row", "col", "box"][rnd(3)];
+        const counts = shuffle([...PATTERNS[givens]]);
+        puzzle = Array(16).fill(0);
+        UNITS[kind].forEach((cells, u) => {
+          shuffle([...cells]).slice(0, counts[u]).forEach(i => (puzzle[i] = sol[i]));
+        });
+      } else {
+        puzzle = [...sol];
+        for (const i of shuffle([...Array(16).keys()])) {
+          if (puzzle.filter(Boolean).length <= givens) break;
+          const v = puzzle[i]; puzzle[i] = 0;
+          if (countSolutions([...puzzle]) !== 1) puzzle[i] = v;
+        }
+        if (puzzle.filter(Boolean).length !== givens) continue;
+      }
       if (countSolutions([...puzzle]) === 1) return { sol, puzzle };
     }
     throw new Error("could not build puzzle");
@@ -324,7 +383,7 @@
   }
 
   function newGame() {
-    const p = makePuzzle();
+    const p = makePuzzle(13 - level);
     sol = p.sol; given = p.puzzle.map(Boolean); grid = [...p.puzzle];
     selected = grid.indexOf(0);
     winEl.classList.remove("show");
@@ -338,6 +397,37 @@
   });
   document.getElementById("newGame").addEventListener("click", newGame);
   document.getElementById("again").addEventListener("click", newGame);
+
+  // ---------- settings: difficulty slider ----------
+  const LEVELS = [
+    ["🐣", "Super easy"], ["🐥", "Very easy"], ["🐰", "Easy"], ["🦊", "A bit tricky"],
+    ["🐱", "Tricky"], ["🐼", "Medium"], ["🐯", "Hard"], ["🦁", "Very hard"], ["🐉", "Dragon level"],
+  ];
+  let level = +(localStorage.getItem("sudoku4level") || 3);   // 3 = 10 numbers, the original
+  const levelEl = document.getElementById("level");
+  const settingsEl = document.getElementById("settings");
+  let levelWhenOpened = level;
+
+  function showLevel(l) {
+    document.getElementById("levelEmoji").textContent = LEVELS[l - 1][0];
+    document.getElementById("levelName").textContent = LEVELS[l - 1][1];
+    document.getElementById("levelInfo").textContent = `${13 - l} numbers to start`;
+  }
+  levelEl.value = level; showLevel(level);
+  levelEl.addEventListener("input", () => { showLevel(+levelEl.value); beep([440 + +levelEl.value * 40], 0.05); });
+
+  function closeSettings() {
+    settingsEl.classList.remove("show");
+    level = +levelEl.value;
+    localStorage.setItem("sudoku4level", level);
+    if (level !== levelWhenOpened) newGame();
+  }
+  document.getElementById("gear").addEventListener("click", () => {
+    levelWhenOpened = level; levelEl.value = level; showLevel(level);
+    settingsEl.classList.add("show");
+  });
+  document.getElementById("settingsDone").addEventListener("click", closeSettings);
+  settingsEl.addEventListener("click", e => { if (e.target === settingsEl) closeSettings(); });
 
   renderStars();
   newGame();
