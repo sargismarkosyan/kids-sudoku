@@ -138,11 +138,12 @@
     padding: 14px 0; background: #fff; color: #6a4fc9; cursor: pointer;
     box-shadow: 0 5px 0 rgba(106,79,201,.25);
   }
+  .act.big-ico { font-size: 34px; padding: 8px 0; line-height: 1.2; }
   .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(106,79,201,.25); }
 
-  .hint-msg { min-height: 28px; font-size: 20px; margin-top: 10px; text-align: center; }
-  .hint-msg.levelup { background: #fff3c4; color: #8a5a00; border-radius: 14px; padding: 2px 14px;
-    font-size: 18px; font-weight: bold; animation: pop .5s; box-shadow: 0 3px 0 rgba(200,150,0,.25); }
+  .hint-msg { min-height: 40px; font-size: 30px; line-height: 40px; margin-top: 8px; padding: 0 16px; text-align: center; }
+  .hint-msg.levelup { background: #fff3c4; color: #8a5a00; border-radius: 18px; padding: 0 20px;
+    font-size: 30px; font-weight: bold; animation: pop .5s; box-shadow: 0 3px 0 rgba(200,150,0,.25); }
 
   .install { display: none; flex-basis: 100%; background: #6a4fc9; color: #fff; }
   .install.show { display: block; }
@@ -172,8 +173,19 @@
   .win-card button { font-size: 26px; padding: 14px 30px; background: #6a4fc9; color: #fff; }
   .win-card { max-width: 92vw; }
   .win-card .stk { width: min(56vw, 220px); margin: 0 auto; }
-  .win-card .stk-note { font-size: 19px; font-weight: bold; color: #6a4fc9; margin: 8px 0 14px; }
-  .win-card.has-sticker h2 { margin: 0 0 6px; font-size: 28px; }
+  .win-card .stk-note { font-size: 34px; margin: 12px 0 16px; display: flex; align-items: center;
+    justify-content: center; gap: 12px; }
+  .win-card.has-sticker .big { display: none; }
+  .win-card .again { font-size: 40px; padding: 10px 44px; line-height: 1; }
+  .win-card h2:empty { display: none; }
+  /* progress = one dot per part, filled ones in crayon colours */
+  .dots { display: inline-flex; gap: 8px; vertical-align: middle; }
+  .dots i { width: 22px; height: 22px; border-radius: 50%; background: #ece6fb; box-shadow: inset 0 2px 0 rgba(0,0,0,.08); }
+  .dots i.on:nth-child(1) { background: #ff7aa2; } .dots i.on:nth-child(2) { background: #5bb8ff; }
+  .dots i.on:nth-child(3) { background: #4fd18b; }
+  .dots i.new { animation: dotin .6s 1.8s both; }
+  @keyframes dotin { from { background: #ece6fb; } 60% { transform: scale(1.5); } }
+  .dots.small { gap: 4px; } .dots.small i { width: 12px; height: 12px; }
 
   /* ---------- collectibles ---------- */
   /* A sticker = faded pencil-sketch copy underneath + full-colour copy on top,
@@ -200,6 +212,8 @@
     position: absolute; right: -6px; bottom: -4px; background: #6a4fc9; color: #fff; font-size: 12px;
     font-weight: bold; border-radius: 10px; padding: 1px 5px; line-height: 16px; font-family: inherit;
   }
+  .album-btn .badge.dots { gap: 2px; padding: 3px 4px; left: 50%; right: auto; bottom: -6px; transform: translateX(-50%); }
+  .album-btn .badge.dots i { width: 7px; height: 7px; box-shadow: none; }
   .album-btn.bump { animation: pop .5s; }
 
   .album {
@@ -207,31 +221,29 @@
     background: linear-gradient(160deg, #fff4fa 0%, #eef6ff 55%, #f1fff0 100%);
   }
   .album.show { display: block; }
-  .album-inner { width: min(94vw, 520px); margin: 0 auto; padding: 16px 0 40px; }
+  .album-inner { width: min(94vw, 520px); margin: 0 auto; padding: 12px 4px 40px; }
   .album-top { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 1;
-    padding: 8px 0; background: rgba(255,244,250,.92); backdrop-filter: blur(4px); }
-  .album-top h2 { flex: 1; margin: 0; font-size: 28px; }
-  .album-top .count { font-size: 15px; opacity: .75; font-weight: normal; display: block; }
-  .album-top button { border: none; border-radius: 16px; font: inherit; font-size: 20px; font-weight: bold;
-    padding: 10px 16px; background: #6a4fc9; color: #fff; cursor: pointer; }
-  .album-sec h3 { margin: 18px 0 8px; font-size: 21px; display: flex; justify-content: space-between; }
-  .album-sec h3 small { font-size: 15px; opacity: .65; }
+    padding: 8px 6px; border-radius: 0 0 18px 18px; background: rgba(255,244,250,.92); backdrop-filter: blur(4px); }
+  .album-top h2 { flex: 1; margin: 0; font-size: 32px; display: flex; align-items: center; gap: 12px; }
+  .album-top .count { font-size: 24px; color: #6a4fc9; }
+  .album-top button { border: none; border-radius: 50%; width: 52px; height: 52px; font-size: 24px;
+    background: #6a4fc9; color: #fff; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+  .album-sec h3 { margin: 20px 4px 10px; font-size: 30px; display: flex; justify-content: space-between; align-items: center; }
+  .album-sec h3 small { font-size: 20px; color: #6a4fc9; background: #fff; border-radius: 14px; padding: 2px 12px; }
   .album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .slot { background: #fff; border-radius: 20px; padding: 6px 6px 4px; text-align: center; border: none;
+  .slot { background: #fff; border-radius: 20px; padding: 8px; text-align: center; border: none;
     font: inherit; color: inherit; box-shadow: 0 4px 0 rgba(106,79,201,.15); cursor: pointer; }
-  .slot .name { font-size: 13px; font-weight: bold; margin-top: 2px; white-space: nowrap; overflow: hidden;
-    text-overflow: ellipsis; }
+  .slot .dots { margin-top: 6px; }
   .slot.locked { background: #f3efff; box-shadow: none; cursor: default; }
   .slot.locked .mystery { aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
     font-size: 40px; color: #c9b8f2; font-weight: bold; }
-  .slot.locked .name { opacity: .4; }
   .slot.progress { outline: 3px dashed #ffb340; outline-offset: -3px; }
 
   .zoom { position: fixed; inset: 0; z-index: 25; display: none; align-items: center; justify-content: center;
     flex-direction: column; background: rgba(255,255,255,.75); backdrop-filter: blur(4px); }
   .zoom.show { display: flex; }
   .zoom .stk { width: min(80vw, 360px); box-shadow: 0 12px 40px rgba(120,90,180,.35); animation: pop .4s; }
-  .zoom .name { font-size: 28px; font-weight: bold; margin-top: 14px; text-align: center; padding: 0 20px; }
+  .zoom .dots { margin-top: 20px; } .zoom .dots i { width: 30px; height: 30px; }
 
   .confetti { position: fixed; top: -40px; font-size: 30px; z-index: 11; pointer-events: none;
     animation: fall linear forwards; }
@@ -275,8 +287,8 @@
   <div class="pad" id="pad"></div>
 
   <div class="actions">
-    <button class="act" id="erase">🧽 Erase</button>
-    <button class="act" id="newGame">✨ New game</button>
+    <button class="act big-ico" id="erase" aria-label="Erase">🧽</button>
+    <button class="act big-ico" id="newGame" aria-label="New game">🔄</button>
     <button class="act install" id="install">📲 Put on home screen</button>
   </div>
 
@@ -293,15 +305,15 @@
       <div class="big" id="winEmoji">🎉</div>
       <h2 id="winText">You did it!</h2>
       <div id="winSticker"></div>
-      <button class="act" id="again">Play again ▶</button>
+      <button class="act again" id="again" aria-label="Play again">▶</button>
     </div>
   </div>
 
   <div class="album" id="album">
     <div class="album-inner">
       <div class="album-top">
-        <h2>📒 My stickers<span class="count" id="albumCount"></span></h2>
-        <button id="albumClose">Back ▶</button>
+        <h2>📒 <span class="count" id="albumCount"></span></h2>
+        <button id="albumClose" aria-label="Back">✖</button>
       </div>
       <div id="albumBody"></div>
     </div>
@@ -450,14 +462,14 @@
   // random one she doesn't have yet, picked when the next game starts.
   const PARTS = 3;
   const ALBUMS = [
-    ["fairytale", "🏰 Fairytale", "castle=Pink Castle,princess=Princess,unicorn=Unicorn,dragon=Baby Dragon,crown=Royal Crown,wand=Magic Wand,knight=Little Knight,slipper=Glass Slipper,carriage=Pumpkin Carriage"],
-    ["animals", "🐼 Cute Animals", "panda=Panda,bunny=Bunny,puppy=Puppy,kitten=Kitten,elephant=Elephant,fox=Fox,koala=Koala,giraffe=Giraffe,squirrel=Squirrel"],
-    ["dinos", "🦖 Dinosaurs", "trex=T-Rex,triceratops=Triceratops,bronto=Long-Neck,stego=Stegosaurus,ptero=Pterodactyl,hatchling=Hatchling,ankylo=Ankylosaurus,volcano=Volcano,amber=Dino Fossil"],
-    ["space", "🚀 Space", "rocket=Rocket,astronaut=Astronaut,saturn=Saturn,moon=Sleepy Moon,alien=Little Alien,ufo=UFO,shootingstar=Shooting Star,robot=Space Robot,telescope=Telescope"],
-    ["ocean", "🐳 Ocean", "whale=Whale,octopus=Octopus,turtle=Sea Turtle,dolphin=Dolphin,clownfish=Clownfish,submarine=Submarine,starfish=Starfish,mermaid=Mermaid,treasure=Treasure Chest"],
-    ["treats", "🧁 Sweet Treats", "cupcake=Cupcake,icecream=Ice Cream,donut=Donut,lollipop=Lollipop,cake=Birthday Cake,milkshake=Milkshake,cookie=Cookie,waffles=Waffles,cottoncandy=Cotton Candy"],
-    ["vehicles", "🚂 Things That Go", "train=Choo-Choo Train,firetruck=Fire Truck,balloon=Hot Air Balloon,sailboat=Sailboat,bus=School Bus,plane=Airplane,tractor=Tractor,racecar=Race Car,bicycle=Bicycle"],
-    ["garden", "🌻 Garden", "butterfly=Butterfly,bee=Bumblebee,ladybug=Ladybug,mushroom=Mushroom House,sunflower=Sunflower,snail=Snail,treehouse=Treehouse,wateringcan=Watering Can,rainbow=Rainbow"],
+    ["fairytale", "🏰", "castle=Pink Castle,princess=Princess,unicorn=Unicorn,dragon=Baby Dragon,crown=Royal Crown,wand=Magic Wand,knight=Little Knight,slipper=Glass Slipper,carriage=Pumpkin Carriage"],
+    ["animals", "🐼", "panda=Panda,bunny=Bunny,puppy=Puppy,kitten=Kitten,elephant=Elephant,fox=Fox,koala=Koala,giraffe=Giraffe,squirrel=Squirrel"],
+    ["dinos", "🦖", "trex=T-Rex,triceratops=Triceratops,bronto=Long-Neck,stego=Stegosaurus,ptero=Pterodactyl,hatchling=Hatchling,ankylo=Ankylosaurus,volcano=Volcano,amber=Dino Fossil"],
+    ["space", "🚀", "rocket=Rocket,astronaut=Astronaut,saturn=Saturn,moon=Sleepy Moon,alien=Little Alien,ufo=UFO,shootingstar=Shooting Star,robot=Space Robot,telescope=Telescope"],
+    ["ocean", "🐳", "whale=Whale,octopus=Octopus,turtle=Sea Turtle,dolphin=Dolphin,clownfish=Clownfish,submarine=Submarine,starfish=Starfish,mermaid=Mermaid,treasure=Treasure Chest"],
+    ["treats", "🧁", "cupcake=Cupcake,icecream=Ice Cream,donut=Donut,lollipop=Lollipop,cake=Birthday Cake,milkshake=Milkshake,cookie=Cookie,waffles=Waffles,cottoncandy=Cotton Candy"],
+    ["vehicles", "🚂", "train=Choo-Choo Train,firetruck=Fire Truck,balloon=Hot Air Balloon,sailboat=Sailboat,bus=School Bus,plane=Airplane,tractor=Tractor,racecar=Race Car,bicycle=Bicycle"],
+    ["garden", "🌻", "butterfly=Butterfly,bee=Bumblebee,ladybug=Ladybug,mushroom=Mushroom House,sunflower=Sunflower,snail=Snail,treehouse=Treehouse,wateringcan=Watering Can,rainbow=Rainbow"],
   ].map(([key, title, list]) => ({
     key, title, items: list.split(",").map(s => { const [id, name] = s.split("="); return { id, name }; }),
   }));
@@ -491,10 +503,14 @@
       `<img class="color" src="${src}" alt="${STICKERS[id].name}" style="clip-path:${clipFor(k)}"></div>`;
   }
 
+  // k filled dots out of PARTS; `fresh` (1-based) marks the one just earned so it pops in.
+  const dotsHTML = (k, cls = "", fresh = 0) => `<span class="dots ${cls}">` +
+    [...Array(PARTS)].map((_, i) => `<i class="${i < k ? "on" : ""}${i + 1 === fresh ? " new" : ""}"></i>`).join("") + "</span>";
+
   const albumBtn = document.getElementById("albumBtn");
   function renderAlbumBtn() {
     albumBtn.innerHTML = coll.current
-      ? stickerHTML(coll.current, coll.parts) + `<span class="badge">${coll.parts}/${PARTS}</span>`
+      ? stickerHTML(coll.current, coll.parts) + dotsHTML(coll.parts, "badge")
       : "📒" + (coll.owned.length ? `<span class="badge">${coll.owned.length}</span>` : "");
   }
 
@@ -506,8 +522,8 @@
   const winEl = document.getElementById("win");
   let G, cells = [], numBtns = [], sol, given, grid, selected = -1;
 
-  const CHEERS = ["Great job! 🌟", "Yay! 💖", "Super! 🚀", "Awesome! 🦋", "You're a star! ⭐", "Wow! 🍭"];
-  const OOPS = ["Hmm, try another one 🤔", "Almost! Look again 👀", "Not that one 🙈"];
+  const CHEERS = ["🌟", "💖", "🚀", "🦋", "⭐", "🍭", "👍", "🥳"];
+  const OOPS = ["🤔", "👀", "🙈"];
   const WIN_EMOJI = ["🎉", "🏆", "🦄", "🌈", "👑", "🐱", "🍦"];
 
   let wins = +(localStorage.getItem("sudoku4wins") || 0);
@@ -586,7 +602,7 @@
   function place(n) {
     if (over) return;
     msgEl.classList.remove("levelup");
-    if (selected < 0) { msgEl.textContent = "First tap an empty square 👆"; beep([300], 0.1); return; }
+    if (selected < 0) { msgEl.textContent = "👆"; beep([300], 0.1); return; }
     grid[selected] = n;
     const el = cells[selected];
     el.classList.remove("pop", "wrong"); void el.offsetWidth;
@@ -606,7 +622,7 @@
         renderLives();
         if (mistakes > lives) { draw(); lose(); return; }
         const left = lives - mistakes;
-        msgEl.textContent = left === 0 ? "Careful! No hearts left 😬" : `Oops! ${left} ❤️ left`;
+        msgEl.textContent = left === 0 ? "😬" : "🙈";
       }
     }
     draw();
@@ -616,14 +632,14 @@
   function lose() {
     over = true; selected = -1; draw();
     streak = 0; saveStreak();
-    msgEl.textContent = "Oh no! 💔";
+    msgEl.textContent = "💔";
     beep([392, 330, 262], 0.18, "triangle");
     document.getElementById("winEmoji").textContent = "💔";
     document.getElementById("winEmoji").style.display = "";
     document.getElementById("winSticker").innerHTML = "";
     winEl.querySelector(".win-card").classList.remove("has-sticker");
-    document.getElementById("winText").textContent = "Out of hearts!";
-    document.getElementById("again").textContent = "Try again ▶";
+    document.getElementById("winText").textContent = "";
+    document.getElementById("again").textContent = "🔄";
     setTimeout(() => winEl.classList.add("show"), 700);
   }
 
@@ -637,8 +653,8 @@
       }
     }
     saveStreak();
-    document.getElementById("winText").textContent = "You did it!";
-    document.getElementById("again").textContent = "Play again ▶";
+    document.getElementById("winText").textContent = "";
+    document.getElementById("again").textContent = "▶";
     wins++; localStorage.setItem("sudoku4wins", wins); renderStars();
     beep([523, 659, 784, 1047], 0.13);
     document.getElementById("winEmoji").textContent = WIN_EMOJI[rnd(WIN_EMOJI.length)];
@@ -664,7 +680,7 @@
     const emoji = document.getElementById("winEmoji");
     ensureCurrent();
     if (!coll.current) {          // whole collection done: just celebrate
-      box.innerHTML = `<div class="stk-note">You collected all ${ALL_IDS.length} stickers! 👑</div>`;
+      box.innerHTML = `<div class="stk-note">👑 📒 ${ALL_IDS.length}/${ALL_IDS.length}</div>`;
       card.classList.remove("has-sticker"); emoji.style.display = "";
       return;
     }
@@ -676,9 +692,7 @@
     renderAlbumBtn();
 
     card.classList.add("has-sticker"); emoji.style.display = "none";
-    const note = complete
-      ? `🎉 ${STICKERS[id].name} is in your album!`
-      : `${after} of ${PARTS} coloured — win ${PARTS - after} more!`;
+    const note = dotsHTML(after, "", after) + (complete ? " ➜ 📒" : "");
     box.innerHTML = stickerHTML(id, before) + `<div class="stk-note">${note}</div>`;
     const stk = box.querySelector(".stk");
     // let the card pop in, then sweep the new colour across
@@ -704,11 +718,11 @@
     msgEl.classList.remove("levelup");
     if (leveledUp) {
       leveledUp = false;
-      msgEl.textContent = `${LEVELS[level - 1][0]} Level up! A bit trickier now`;
+      msgEl.textContent = `⬆️ ${LEVELS[level - 1][0]}`;
       void msgEl.offsetWidth; msgEl.classList.add("levelup");
       beep([659, 784, 988], 0.1);
     } else {
-      msgEl.textContent = "Tap a square, then a number!";
+      msgEl.textContent = "👆 🔢";
     }
     draw();
   }
@@ -781,16 +795,15 @@
   const albumEl = document.getElementById("album");
   const zoomEl = document.getElementById("zoom");
   function openAlbum() {
-    document.getElementById("albumCount").textContent =
-      `${coll.owned.length} of ${ALL_IDS.length} collected`;
+    document.getElementById("albumCount").textContent = `${coll.owned.length}/${ALL_IDS.length}`;
     document.getElementById("albumBody").innerHTML = ALBUMS.map(a => {
       const got = a.items.filter(it => coll.owned.includes(it.id)).length;
       const slots = a.items.map(it => {
         if (coll.owned.includes(it.id))
-          return `<button class="slot" data-id="${it.id}">${stickerHTML(it.id, PARTS)}<div class="name">${it.name}</div></button>`;
+          return `<button class="slot" data-id="${it.id}">${stickerHTML(it.id, PARTS)}</button>`;
         if (it.id === coll.current)
-          return `<button class="slot progress" data-id="${it.id}">${stickerHTML(it.id, coll.parts)}<div class="name">${coll.parts}/${PARTS} 🖍️</div></button>`;
-        return `<div class="slot locked"><div class="mystery">?</div><div class="name">???</div></div>`;
+          return `<button class="slot progress" data-id="${it.id}">${stickerHTML(it.id, coll.parts)}${dotsHTML(coll.parts, "small")}</button>`;
+        return `<div class="slot locked"><div class="mystery">?</div></div>`;
       }).join("");
       return `<div class="album-sec"><h3>${a.title}<small>${got}/${a.items.length}</small></h3>` +
         `<div class="album-grid">${slots}</div></div>`;
@@ -806,7 +819,7 @@
     if (!slot) return;
     const id = slot.dataset.id, owned = coll.owned.includes(id);
     zoomEl.innerHTML = stickerHTML(id, owned ? PARTS : coll.parts) +
-      `<div class="name">${owned ? STICKERS[id].name : "Keep winning to colour me in! 🖍️"}</div>`;
+      (owned ? "" : dotsHTML(coll.parts));
     zoomEl.classList.add("show");
     beep([880], 0.06);
   });
