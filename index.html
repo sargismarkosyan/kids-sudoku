@@ -57,6 +57,10 @@
   input[type=range]::-moz-range-thumb {
     width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 5px solid #6a4fc9;
   }
+  .app-ver { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px;
+    font-size: 15px; opacity: .8; }
+  .app-ver button { border: none; border-radius: 12px; font: inherit; font-size: 16px; font-weight: bold;
+    padding: 8px 14px; background: #f0ebff; color: #6a4fc9; cursor: pointer; }
   .settings-card .act { width: 100%; margin-top: 14px; background: #6a4fc9; color: #fff; font-size: 22px; }
   .section-title { font-size: 18px; font-weight: bold; margin: 0 0 8px; opacity: .8; }
   .sizes { display: flex; gap: 10px; margin-bottom: 18px; }
@@ -289,6 +293,7 @@
       <div class="level-info" id="livesInfo">As many as you like</div>
       <div class="slider-row">🎯<input type="range" id="lives" min="0" max="5" step="1">♾️</div>
       <button class="act" id="settingsDone">Done ✔</button>
+      <div class="app-ver"><span id="appVer"></span><button id="updateApp">🔄 Update app</button></div>
     </div>
   </div>
 
@@ -866,6 +871,28 @@
 
   // ---------- install to home screen ----------
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  // ---------- update button (settings) ----------
+  // An installed iPhone app has no reload gesture, so this drops the offline copy
+  // and reloads from the network. Progress lives in localStorage and is kept.
+  const verEl = document.getElementById("appVer");
+  const showVersion = () => "caches" in window && caches.keys().then(ks => {
+    const v = ks.map(k => k.match(/little-sudoku-v(\d+)/)).find(Boolean);
+    verEl.textContent = v ? `Version ${v[1]}` : "";
+  });
+  showVersion();
+  document.getElementById("gear").addEventListener("click", showVersion);
+  if (location.search.includes("updated=")) history.replaceState(null, "", location.pathname);
+  document.getElementById("updateApp").addEventListener("click", async e => {
+    e.target.textContent = "⏳ Updating…"; e.target.disabled = true;
+    try {
+      if ("serviceWorker" in navigator)
+        for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k);
+    } catch (err) {}
+    // a fresh URL skips the browser's own HTTP cache too
+    location.replace(location.pathname + "?updated=" + Date.now());
+  });
 
   const installBtn = document.getElementById("install");
   const iosTip = document.getElementById("iosTip");
