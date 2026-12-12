@@ -1,6 +1,6 @@
 // Offline cache. Serves the cached copy immediately and refreshes it in the
 // background, so a new version shows up on the next launch.
-const CACHE = "little-sudoku-v9";
+const CACHE = "little-sudoku-v10";
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon.png"];
@@ -9,7 +9,11 @@ const STICKERS = "castle princess unicorn dragon crown wand knight slipper carri
 FILES.push(...STICKERS.map(id => `./collectibles/${id}.webp`));
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: "reload" skips the browser's HTTP cache, so a new version never
+  // gets precached with stale files (GitHub Pages sends max-age=600).
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {

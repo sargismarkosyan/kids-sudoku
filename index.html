@@ -176,7 +176,8 @@
   .win-card .stk-note { font-size: 34px; margin: 12px 0 16px; display: flex; align-items: center;
     justify-content: center; gap: 12px; }
   .win-card.has-sticker .big { display: none; }
-  .win-card .again { font-size: 40px; padding: 10px 44px; line-height: 1; }
+  .win-card .again { font-size: 40px; padding: 10px 44px; line-height: 1; transition: opacity .3s, transform .3s; }
+  .win-card .again.wait { opacity: 0; transform: scale(.6); pointer-events: none; }
   .win-card h2:empty { display: none; }
   /* progress = one dot per part, filled ones in crayon colours */
   .dots { display: inline-flex; gap: 8px; vertical-align: middle; }
@@ -244,6 +245,10 @@
   .zoom.show { display: flex; }
   .zoom .stk { width: min(80vw, 360px); box-shadow: 0 12px 40px rgba(120,90,180,.35); animation: pop .4s; }
   .zoom .dots { margin-top: 20px; } .zoom .dots i { width: 30px; height: 30px; }
+  .zoom .zbtn { margin-top: 24px; border: none; cursor: pointer; background: #6a4fc9; color: #fff;
+    box-shadow: 0 5px 0 rgba(0,0,0,.18); font-size: 40px; line-height: 1; border-radius: 22px; padding: 12px 48px; }
+  .zoom .zbtn.close { border-radius: 50%; width: 68px; height: 68px; padding: 0; font-size: 30px; }
+  .zoom .zbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
 
   .confetti { position: fixed; top: -40px; font-size: 30px; z-index: 11; pointer-events: none;
     animation: fall linear forwards; }
@@ -481,7 +486,10 @@
   try { coll = JSON.parse(localStorage.getItem("sudoku4collect")); } catch (e) {}
   if (!coll || !Array.isArray(coll.owned)) coll = { owned: [], current: null, parts: 0 };
   coll.owned = coll.owned.filter(id => STICKERS[id]);
-  if (coll.current && !STICKERS[coll.current]) coll.current = null;
+  coll.owned = [...new Set(coll.owned)];
+  if (!STICKERS[coll.current] || coll.owned.includes(coll.current)) coll.current = null;
+  coll.parts = Math.min(Math.max(Math.floor(+coll.parts) || 0, 0), PARTS - 1);
+  if (!coll.current) coll.parts = 0;
   const saveColl = () => localStorage.setItem("sudoku4collect", JSON.stringify(coll));
 
   function ensureCurrent() {
@@ -636,7 +644,7 @@
     beep([392, 330, 262], 0.18, "triangle");
     document.getElementById("winEmoji").textContent = "💔";
     document.getElementById("winEmoji").style.display = "";
-    document.getElementById("winSticker").innerHTML = "";
+    document.getElementById("winSticker").innerHTML = ""; stopReveal();
     winEl.querySelector(".win-card").classList.remove("has-sticker");
     document.getElementById("winText").textContent = "";
     document.getElementById("again").textContent = "🔄";
@@ -695,20 +703,29 @@
     const note = dotsHTML(after, "", after) + (complete ? " ➜ 📒" : "");
     box.innerHTML = stickerHTML(id, before) + `<div class="stk-note">${note}</div>`;
     const stk = box.querySelector(".stk");
-    // let the card pop in, then sweep the new colour across
-    setTimeout(() => {
+    // Let the card pop in, then sweep the new colour across. The ▶ only shows up
+    // once that's done, so a quick tap can't skip the reward.
+    againBtn.classList.add("wait");
+    revealTimers.push(setTimeout(() => {
       stk.querySelector(".color").style.clipPath = clipFor(after);
       beep([784, 988, 1175], 0.08);
-    }, 1000);
-    if (complete) setTimeout(() => {
+    }, 1000));
+    if (complete) revealTimers.push(setTimeout(() => {
       stk.classList.add("done", "shine");
       albumBtn.classList.remove("bump"); void albumBtn.offsetWidth; albumBtn.classList.add("bump");
       beep([523, 784, 1047, 1568], 0.12);
-    }, 2400);
+    }, 2400));
+    revealTimers.push(setTimeout(() => againBtn.classList.remove("wait"), complete ? 3000 : 2400));
+  }
+  const againBtn = document.getElementById("again");
+  let revealTimers = [];
+  function stopReveal() {
+    revealTimers.forEach(clearTimeout); revealTimers = [];
+    againBtn.classList.remove("wait");
   }
 
   function newGame() {
-    ensureCurrent(); renderAlbumBtn();
+    stopReveal(); ensureCurrent(); renderAlbumBtn();
     if (!G || G.N !== size) buildBoard();
     const p = makePuzzle(G, GIVENS[size][level - 1]);
     sol = p.sol; given = p.puzzle.map(Boolean); grid = [...p.puzzle];
@@ -819,11 +836,16 @@
     if (!slot) return;
     const id = slot.dataset.id, owned = coll.owned.includes(id);
     zoomEl.innerHTML = stickerHTML(id, owned ? PARTS : coll.parts) +
-      (owned ? "" : dotsHTML(coll.parts));
+      (owned ? `<button class="zbtn close" data-act="close" aria-label="Back">✖</button>`
+             : dotsHTML(coll.parts) + `<button class="zbtn" data-act="play" aria-label="Play">▶</button>`);
     zoomEl.classList.add("show");
     beep([880], 0.06);
   });
-  zoomEl.addEventListener("click", () => zoomEl.classList.remove("show"));
+  // Tapping anywhere closes the zoom; ▶ also leaves the album and goes back to the game.
+  zoomEl.addEventListener("click", e => {
+    zoomEl.classList.remove("show");
+    if (e.target.closest('[data-act="play"]')) { albumEl.classList.remove("show"); beep([523, 784], 0.08); }
+  });
 
   renderStars();
   newGame();
