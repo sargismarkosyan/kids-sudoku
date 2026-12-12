@@ -138,12 +138,12 @@
     padding: 14px 0; background: #fff; color: #6a4fc9; cursor: pointer;
     box-shadow: 0 5px 0 rgba(106,79,201,.25);
   }
-  .act.big-ico { font-size: 34px; padding: 8px 0; line-height: 1.2; }
+  .act.ico { font-size: 22px; padding: 12px 8px; }
   .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(106,79,201,.25); }
 
-  .hint-msg { min-height: 40px; font-size: 30px; line-height: 40px; margin-top: 8px; padding: 0 16px; text-align: center; }
+  .hint-msg { min-height: 40px; font-size: 24px; line-height: 40px; margin-top: 8px; padding: 0 16px; text-align: center; }
   .hint-msg.levelup { background: #fff3c4; color: #8a5a00; border-radius: 18px; padding: 0 20px;
-    font-size: 30px; font-weight: bold; animation: pop .5s; box-shadow: 0 3px 0 rgba(200,150,0,.25); }
+    font-size: 22px; font-weight: bold; animation: pop .5s; box-shadow: 0 3px 0 rgba(200,150,0,.25); }
 
   .install { display: none; flex-basis: 100%; background: #6a4fc9; color: #fff; }
   .install.show { display: block; }
@@ -173,12 +173,13 @@
   .win-card button { font-size: 26px; padding: 14px 30px; background: #6a4fc9; color: #fff; }
   .win-card { max-width: 92vw; }
   .win-card .stk { width: min(56vw, 220px); margin: 0 auto; }
-  .win-card .stk-note { font-size: 34px; margin: 12px 0 16px; display: flex; align-items: center;
-    justify-content: center; gap: 12px; }
+  .win-card .stk-note { font-size: 34px; margin: 12px 0 16px; display: flex; flex-direction: column;
+    align-items: center; gap: 8px; }
   .win-card.has-sticker .big { display: none; }
-  .win-card .again { font-size: 40px; padding: 10px 44px; line-height: 1; transition: opacity .3s, transform .3s; }
+  .win-card .again { font-size: 28px; padding: 14px 36px; line-height: 1.1; transition: opacity .3s, transform .3s; }
   .win-card .again.wait { opacity: 0; transform: scale(.6); pointer-events: none; }
-  .win-card h2:empty { display: none; }
+  .win-card.has-sticker h2 { margin: 0 0 12px; font-size: 28px; }
+  .win-card .stk-label { font-size: 20px; font-weight: bold; color: #6a4fc9; }
   /* progress = one dot per part, filled ones in crayon colours */
   .dots { display: inline-flex; gap: 8px; vertical-align: middle; }
   .dots i { width: 22px; height: 22px; border-radius: 50%; background: #ece6fb; box-shadow: inset 0 2px 0 rgba(0,0,0,.08); }
@@ -225,16 +226,20 @@
   .album-inner { width: min(94vw, 520px); margin: 0 auto; padding: 12px 4px 40px; }
   .album-top { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 1;
     padding: 8px 6px; border-radius: 0 0 18px 18px; background: rgba(255,244,250,.92); backdrop-filter: blur(4px); }
-  .album-top h2 { flex: 1; margin: 0; font-size: 32px; display: flex; align-items: center; gap: 12px; }
-  .album-top .count { font-size: 24px; color: #6a4fc9; }
+  .album-top h2 { flex: 1; margin: 0; font-size: 26px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .album-top .count { font-size: 18px; color: #6a4fc9; background: #fff; border-radius: 12px; padding: 2px 10px; }
   .album-top button { border: none; border-radius: 50%; width: 52px; height: 52px; font-size: 24px;
     background: #6a4fc9; color: #fff; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
-  .album-sec h3 { margin: 20px 4px 10px; font-size: 30px; display: flex; justify-content: space-between; align-items: center; }
-  .album-sec h3 small { font-size: 20px; color: #6a4fc9; background: #fff; border-radius: 14px; padding: 2px 12px; }
+  .album-sec h3 { margin: 20px 4px 10px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+  .album-sec h3 small { font-size: 17px; color: #6a4fc9; background: #fff; border-radius: 14px; padding: 2px 12px; }
   .album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .slot { background: #fff; border-radius: 20px; padding: 8px; text-align: center; border: none;
+  .slot { display: flex; flex-direction: column; align-items: stretch; min-width: 0;
+    background: #fff; border-radius: 20px; padding: 8px; text-align: center; border: none;
     font: inherit; color: inherit; box-shadow: 0 4px 0 rgba(106,79,201,.15); cursor: pointer; }
-  .slot .dots { margin-top: 6px; }
+  .slot .stk { width: 100%; }
+  .slot .name .dots { vertical-align: -1px; }
+  .slot .name { font-size: 13px; font-weight: bold; margin-top: 4px; padding: 0 2px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
   .slot.locked { background: #f3efff; box-shadow: none; cursor: default; }
   .slot.locked .mystery { aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
     font-size: 40px; color: #c9b8f2; font-weight: bold; }
@@ -244,9 +249,10 @@
     flex-direction: column; background: rgba(255,255,255,.75); backdrop-filter: blur(4px); }
   .zoom.show { display: flex; }
   .zoom .stk { width: min(80vw, 360px); box-shadow: 0 12px 40px rgba(120,90,180,.35); animation: pop .4s; }
+  .zoom .zname { font-size: 26px; font-weight: bold; margin-top: 16px; padding: 0 24px; text-align: center; }
   .zoom .dots { margin-top: 20px; } .zoom .dots i { width: 30px; height: 30px; }
   .zoom .zbtn { margin-top: 24px; border: none; cursor: pointer; background: #6a4fc9; color: #fff;
-    box-shadow: 0 5px 0 rgba(0,0,0,.18); font-size: 40px; line-height: 1; border-radius: 22px; padding: 12px 48px; }
+    box-shadow: 0 5px 0 rgba(0,0,0,.18); font-size: 28px; line-height: 1.1; border-radius: 22px; padding: 14px 36px; }
   .zoom .zbtn.close { border-radius: 50%; width: 68px; height: 68px; padding: 0; font-size: 30px; }
   .zoom .zbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
 
@@ -292,8 +298,8 @@
   <div class="pad" id="pad"></div>
 
   <div class="actions">
-    <button class="act big-ico" id="erase" aria-label="Erase">🧽</button>
-    <button class="act big-ico" id="newGame" aria-label="New game">🔄</button>
+    <button class="act ico" id="erase">🧽 Erase</button>
+    <button class="act ico" id="newGame">🔄 New game</button>
     <button class="act install" id="install">📲 Put on home screen</button>
   </div>
 
@@ -310,14 +316,14 @@
       <div class="big" id="winEmoji">🎉</div>
       <h2 id="winText">You did it!</h2>
       <div id="winSticker"></div>
-      <button class="act again" id="again" aria-label="Play again">▶</button>
+      <button class="act again" id="again">Play ▶</button>
     </div>
   </div>
 
   <div class="album" id="album">
     <div class="album-inner">
       <div class="album-top">
-        <h2>📒 <span class="count" id="albumCount"></span></h2>
+        <h2>📒 My stickers <span class="count" id="albumCount"></span></h2>
         <button id="albumClose" aria-label="Back">✖</button>
       </div>
       <div id="albumBody"></div>
@@ -467,14 +473,14 @@
   // random one she doesn't have yet, picked when the next game starts.
   const PARTS = 3;
   const ALBUMS = [
-    ["fairytale", "🏰", "castle=Pink Castle,princess=Princess,unicorn=Unicorn,dragon=Baby Dragon,crown=Royal Crown,wand=Magic Wand,knight=Little Knight,slipper=Glass Slipper,carriage=Pumpkin Carriage"],
-    ["animals", "🐼", "panda=Panda,bunny=Bunny,puppy=Puppy,kitten=Kitten,elephant=Elephant,fox=Fox,koala=Koala,giraffe=Giraffe,squirrel=Squirrel"],
-    ["dinos", "🦖", "trex=T-Rex,triceratops=Triceratops,bronto=Long-Neck,stego=Stegosaurus,ptero=Pterodactyl,hatchling=Hatchling,ankylo=Ankylosaurus,volcano=Volcano,amber=Dino Fossil"],
-    ["space", "🚀", "rocket=Rocket,astronaut=Astronaut,saturn=Saturn,moon=Sleepy Moon,alien=Little Alien,ufo=UFO,shootingstar=Shooting Star,robot=Space Robot,telescope=Telescope"],
-    ["ocean", "🐳", "whale=Whale,octopus=Octopus,turtle=Sea Turtle,dolphin=Dolphin,clownfish=Clownfish,submarine=Submarine,starfish=Starfish,mermaid=Mermaid,treasure=Treasure Chest"],
-    ["treats", "🧁", "cupcake=Cupcake,icecream=Ice Cream,donut=Donut,lollipop=Lollipop,cake=Birthday Cake,milkshake=Milkshake,cookie=Cookie,waffles=Waffles,cottoncandy=Cotton Candy"],
-    ["vehicles", "🚂", "train=Choo-Choo Train,firetruck=Fire Truck,balloon=Hot Air Balloon,sailboat=Sailboat,bus=School Bus,plane=Airplane,tractor=Tractor,racecar=Race Car,bicycle=Bicycle"],
-    ["garden", "🌻", "butterfly=Butterfly,bee=Bumblebee,ladybug=Ladybug,mushroom=Mushroom House,sunflower=Sunflower,snail=Snail,treehouse=Treehouse,wateringcan=Watering Can,rainbow=Rainbow"],
+    ["fairytale", "🏰 Fairytale", "castle=Pink Castle,princess=Princess,unicorn=Unicorn,dragon=Baby Dragon,crown=Royal Crown,wand=Magic Wand,knight=Little Knight,slipper=Glass Slipper,carriage=Pumpkin Carriage"],
+    ["animals", "🐼 Animals", "panda=Panda,bunny=Bunny,puppy=Puppy,kitten=Kitten,elephant=Elephant,fox=Fox,koala=Koala,giraffe=Giraffe,squirrel=Squirrel"],
+    ["dinos", "🦖 Dinosaurs", "trex=T-Rex,triceratops=Triceratops,bronto=Long-Neck,stego=Stegosaurus,ptero=Pterodactyl,hatchling=Hatchling,ankylo=Ankylosaurus,volcano=Volcano,amber=Dino Fossil"],
+    ["space", "🚀 Space", "rocket=Rocket,astronaut=Astronaut,saturn=Saturn,moon=Sleepy Moon,alien=Little Alien,ufo=UFO,shootingstar=Shooting Star,robot=Space Robot,telescope=Telescope"],
+    ["ocean", "🐳 Ocean", "whale=Whale,octopus=Octopus,turtle=Sea Turtle,dolphin=Dolphin,clownfish=Clownfish,submarine=Submarine,starfish=Starfish,mermaid=Mermaid,treasure=Treasure Chest"],
+    ["treats", "🧁 Treats", "cupcake=Cupcake,icecream=Ice Cream,donut=Donut,lollipop=Lollipop,cake=Birthday Cake,milkshake=Milkshake,cookie=Cookie,waffles=Waffles,cottoncandy=Cotton Candy"],
+    ["vehicles", "🚂 Things That Go", "train=Choo-Choo Train,firetruck=Fire Truck,balloon=Hot Air Balloon,sailboat=Sailboat,bus=School Bus,plane=Airplane,tractor=Tractor,racecar=Race Car,bicycle=Bicycle"],
+    ["garden", "🌻 Garden", "butterfly=Butterfly,bee=Bumblebee,ladybug=Ladybug,mushroom=Mushroom House,sunflower=Sunflower,snail=Snail,treehouse=Treehouse,wateringcan=Watering Can,rainbow=Rainbow"],
   ].map(([key, title, list]) => ({
     key, title, items: list.split(",").map(s => { const [id, name] = s.split("="); return { id, name }; }),
   }));
@@ -530,8 +536,8 @@
   const winEl = document.getElementById("win");
   let G, cells = [], numBtns = [], sol, given, grid, selected = -1;
 
-  const CHEERS = ["🌟", "💖", "🚀", "🦋", "⭐", "🍭", "👍", "🥳"];
-  const OOPS = ["🤔", "👀", "🙈"];
+  const CHEERS = ["Yay! 🌟", "Great! 💖", "Super! 🚀", "Wow! 🦋", "Yes! ⭐", "Cool! 🍭"];
+  const OOPS = ["Oops! 🙈", "Look again 👀", "Hmm… 🤔"];
   const WIN_EMOJI = ["🎉", "🏆", "🦄", "🌈", "👑", "🐱", "🍦"];
 
   let wins = +(localStorage.getItem("sudoku4wins") || 0);
@@ -610,7 +616,7 @@
   function place(n) {
     if (over) return;
     msgEl.classList.remove("levelup");
-    if (selected < 0) { msgEl.textContent = "👆"; beep([300], 0.1); return; }
+    if (selected < 0) { msgEl.textContent = "Tap a square 👆"; beep([300], 0.1); return; }
     grid[selected] = n;
     const el = cells[selected];
     el.classList.remove("pop", "wrong"); void el.offsetWidth;
@@ -630,7 +636,7 @@
         renderLives();
         if (mistakes > lives) { draw(); lose(); return; }
         const left = lives - mistakes;
-        msgEl.textContent = left === 0 ? "😬" : "🙈";
+        msgEl.textContent = left === 0 ? "Careful! 😬" : `Oops! ${"❤️".repeat(left)}`;
       }
     }
     draw();
@@ -640,14 +646,14 @@
   function lose() {
     over = true; selected = -1; draw();
     streak = 0; saveStreak();
-    msgEl.textContent = "💔";
+    msgEl.textContent = "Oh no! 💔";
     beep([392, 330, 262], 0.18, "triangle");
     document.getElementById("winEmoji").textContent = "💔";
     document.getElementById("winEmoji").style.display = "";
     document.getElementById("winSticker").innerHTML = ""; stopReveal();
     winEl.querySelector(".win-card").classList.remove("has-sticker");
-    document.getElementById("winText").textContent = "";
-    document.getElementById("again").textContent = "🔄";
+    document.getElementById("winText").textContent = "Oh no!";
+    document.getElementById("again").textContent = "Try again 🔄";
     setTimeout(() => winEl.classList.add("show"), 700);
   }
 
@@ -661,8 +667,8 @@
       }
     }
     saveStreak();
-    document.getElementById("winText").textContent = "";
-    document.getElementById("again").textContent = "▶";
+    document.getElementById("winText").textContent = "You did it!";
+    document.getElementById("again").textContent = "Play ▶";
     wins++; localStorage.setItem("sudoku4wins", wins); renderStars();
     beep([523, 659, 784, 1047], 0.13);
     document.getElementById("winEmoji").textContent = WIN_EMOJI[rnd(WIN_EMOJI.length)];
@@ -688,7 +694,7 @@
     const emoji = document.getElementById("winEmoji");
     ensureCurrent();
     if (!coll.current) {          // whole collection done: just celebrate
-      box.innerHTML = `<div class="stk-note">👑 📒 ${ALL_IDS.length}/${ALL_IDS.length}</div>`;
+      box.innerHTML = `<div class="stk-note"><span class="stk-label">👑 All ${ALL_IDS.length} stickers!</span></div>`;
       card.classList.remove("has-sticker"); emoji.style.display = "";
       return;
     }
@@ -700,7 +706,9 @@
     renderAlbumBtn();
 
     card.classList.add("has-sticker"); emoji.style.display = "none";
-    const note = dotsHTML(after, "", after) + (complete ? " ➜ 📒" : "");
+    const note = complete
+      ? dotsHTML(after, "", after) + `<span class="stk-label">${STICKERS[id].name} ➜ 📒</span>`
+      : dotsHTML(after, "", after);
     box.innerHTML = stickerHTML(id, before) + `<div class="stk-note">${note}</div>`;
     const stk = box.querySelector(".stk");
     // Let the card pop in, then sweep the new colour across. The ▶ only shows up
@@ -735,11 +743,11 @@
     msgEl.classList.remove("levelup");
     if (leveledUp) {
       leveledUp = false;
-      msgEl.textContent = `⬆️ ${LEVELS[level - 1][0]}`;
+      msgEl.textContent = `Level up! ${LEVELS[level - 1][0]}`;
       void msgEl.offsetWidth; msgEl.classList.add("levelup");
       beep([659, 784, 988], 0.1);
     } else {
-      msgEl.textContent = "👆 🔢";
+      msgEl.textContent = "Tap a square 👆";
     }
     draw();
   }
@@ -817,10 +825,10 @@
       const got = a.items.filter(it => coll.owned.includes(it.id)).length;
       const slots = a.items.map(it => {
         if (coll.owned.includes(it.id))
-          return `<button class="slot" data-id="${it.id}">${stickerHTML(it.id, PARTS)}</button>`;
+          return `<button class="slot" data-id="${it.id}">${stickerHTML(it.id, PARTS)}<div class="name">${it.name}</div></button>`;
         if (it.id === coll.current)
-          return `<button class="slot progress" data-id="${it.id}">${stickerHTML(it.id, coll.parts)}${dotsHTML(coll.parts, "small")}</button>`;
-        return `<div class="slot locked"><div class="mystery">?</div></div>`;
+          return `<button class="slot progress" data-id="${it.id}">${stickerHTML(it.id, coll.parts)}<div class="name">${dotsHTML(coll.parts, "small")}</div></button>`;
+        return `<div class="slot locked"><div class="mystery">?</div><div class="name">&nbsp;</div></div>`;
       }).join("");
       return `<div class="album-sec"><h3>${a.title}<small>${got}/${a.items.length}</small></h3>` +
         `<div class="album-grid">${slots}</div></div>`;
@@ -836,8 +844,8 @@
     if (!slot) return;
     const id = slot.dataset.id, owned = coll.owned.includes(id);
     zoomEl.innerHTML = stickerHTML(id, owned ? PARTS : coll.parts) +
-      (owned ? `<button class="zbtn close" data-act="close" aria-label="Back">✖</button>`
-             : dotsHTML(coll.parts) + `<button class="zbtn" data-act="play" aria-label="Play">▶</button>`);
+      (owned ? `<div class="zname">${STICKERS[id].name}</div><button class="zbtn close" data-act="close" aria-label="Back">✖</button>`
+             : dotsHTML(coll.parts) + `<button class="zbtn" data-act="play">Play ▶</button>`);
     zoomEl.classList.add("show");
     beep([880], 0.06);
   });
